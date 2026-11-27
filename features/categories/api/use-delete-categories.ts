@@ -1,13 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { InferRequestType, InferResponseType } from "hono";
+import { InferResponseType } from "hono";
 import { toast } from "sonner";
 
 import { client } from "@/lib/hono";
 
 type ResponseType = InferResponseType<
-  typeof client.api.categories[":id"]["$delete"]
->;
-type RequestType = InferRequestType<
   typeof client.api.categories[":id"]["$delete"]
 >;
 
@@ -21,19 +18,19 @@ export const useDeleteCategories = (id?: string) => {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to delete categories");
+        throw new Error("Failed to delete category");
       }
 
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Categories deleted");
-      queryClient.invalidateQueries({ queryKey: ["categories", { id }] });
+      toast.success("Category deleted");
+      queryClient.invalidateQueries({ queryKey: ["category", { id }] });
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
     },
     onError: () => {
-      toast.error("Failed to delete categories");
+      toast.error("Failed to delete category");
     },
   });
 

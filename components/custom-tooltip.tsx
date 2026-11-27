@@ -27,7 +27,7 @@ export const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
   if (!rawDate) return null;
 
   return (
-    <div className="rounded-sm bg-white shadow-sm border overflow-hidden">
+    <div className="rounded-lg bg-popover text-popover-foreground shadow-md border overflow-hidden">
       <div className="text-sm p-2 px-3 bg-muted text-muted-foreground">
         {format(new Date(rawDate), "MMM dd, yyyy")}
       </div>
@@ -35,19 +35,19 @@ export const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
       <div className="p-2 px-3 space-y-1">
         <div className="flex items-center justify-between gap-x-4">
           <div className="flex items-center gap-x-2">
-            <div className="size-1.5 bg-blue-500 rounded-full" />
+            <div className="size-1.5 bg-chart-1 rounded-full" />
             <p className="text-sm text-muted-foreground">Income</p>
           </div>
-          <p className="text-sm text-right font-medium">
+          <p className="text-sm text-right font-medium tabular-nums">
             {formatCurrency(income)}
           </p>
         </div>
         <div className="flex items-center justify-between gap-x-4">
           <div className="flex items-center gap-x-2">
-            <div className="size-1.5 bg-rose-500 rounded-full" />
+            <div className="size-1.5 bg-chart-3 rounded-full" />
             <p className="text-sm text-muted-foreground">Expenses</p>
           </div>
-          <p className="text-sm text-right font-medium">
+          <p className="text-sm text-right font-medium tabular-nums">
             {formatCurrency(expenses * -1)}
           </p>
         </div>

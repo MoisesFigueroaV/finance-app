@@ -1,16 +1,25 @@
-import { Header } from "@/components/header";
+import { auth } from "@clerk/nextjs/server";
+
+import { Sidebar } from "@/components/sidebar";
+import { Topbar } from "@/components/topbar";
 
 type Props = {
   children: React.ReactNode;
 };
 
-export default function DashboardLayout({ children, }: Readonly <Props>) {
+export default async function DashboardLayout({ children }: Readonly<Props>) {
+  // Redirige a /sign-in si no hay sesión
+  await auth.protect();
+
   return (
-    <>
-      <Header />
-      <main className="px-3 lg:px-14">
-        {children}
-      </main>
-    </>
+    <div className="min-h-full flex-1">
+      <Sidebar />
+      <div className="flex min-h-full flex-col lg:pl-64">
+        <Topbar />
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 lg:px-8 lg:py-8">
+          {children}
+        </main>
+      </div>
+    </div>
   );
-};
+}

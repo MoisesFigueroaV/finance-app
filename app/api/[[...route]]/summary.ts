@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
-import { clerkMiddleware, getAuth } from "@hono/clerk-auth";
+import { getAuth } from "@clerk/hono";
 import { subDays, parse, differenceInDays } from "date-fns";
 import { and, desc, eq, gte, lt, lte, sql, sum } from "drizzle-orm";
 
@@ -12,7 +12,6 @@ import { calculatePercentageChange, fillMissingDays } from "@/lib/utils";
 const app = new Hono()
   .get(
     "/",
-    clerkMiddleware(),
     zValidator(
       "query",
       z.object({

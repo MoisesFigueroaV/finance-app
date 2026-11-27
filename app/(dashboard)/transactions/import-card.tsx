@@ -2,12 +2,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { format, parse } from "date-fns";
 
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { convertAmountToMiliunits } from "@/lib/utils";
 
@@ -133,32 +129,23 @@ export const ImportCard = ({
   };
 
   return (
-    <div className="max-w-screen-2xl mx-auto w-full pb-10 -mt-24">
-      <Card className="border-none drop-shadow-sm">
-        <CardHeader className="gap-y-2 lg:flex-row lg:items-center lg:justify-between">
-          <CardTitle className="text-xl line-clamp-1">
-            Import Transaction
-          </CardTitle>
-
-          <div className="flex flex-col lg:flex-row gap-y-2 items-center gap-x-2">
-            <Button
-              onClick={onCancel}
-              size="sm"
-              className="w-full lg:w-auto"
-            >
-              Cancel
-            </Button>
-
-            <Button
-              size="sm"
-              disabled={progress < requiredOptions.length}
-              onClick={handleContinue}
-              className="w-full lg:w-auto"
-            >
-              Continue ({progress} / {requiredOptions.length})
-            </Button>
-          </div>
-        </CardHeader>
+    <div className="space-y-6">
+      <PageHeader
+        title="Import transactions"
+        description="Map the columns of your CSV to amount, date and payee."
+      >
+        <Button onClick={onCancel} variant="outline" className="h-9">
+          Cancel
+        </Button>
+        <Button
+          disabled={progress < requiredOptions.length}
+          onClick={handleContinue}
+          className="h-9"
+        >
+          Continue ({progress} / {requiredOptions.length})
+        </Button>
+      </PageHeader>
+      <Card>
 
         <CardContent>
           <ImportTable

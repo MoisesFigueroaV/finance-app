@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { format, subDays } from "date-fns";
 import { DateRange } from "react-day-picker";
-import { ChevronDown } from "lucide-react";
+import { CalendarIcon, ChevronDown } from "lucide-react";
 import qs from "query-string";
 import {
   useRouter,
@@ -70,13 +70,12 @@ export const DateFilter = () => {
       <PopoverTrigger
         render={
           <Button
-            disabled={false}
-            size="sm"
             variant="outline"
-            className="lg:w-auto w-full h-9 rounded-md px-3 font-normal bg-white/10 hover:bg-white/20 hover:text-white border-none focus:ring-offset-0 focus:ring-transparent outline-none text-white focus:bg-white/30 transition"
+            className="h-9 w-full justify-start bg-card px-3 font-normal sm:w-auto"
           >
+            <CalendarIcon className="text-muted-foreground" />
             <span>{formatDateRange(paramState)}</span>
-            <ChevronDown className="ml-2 size-4 opacity-50" />
+            <ChevronDown className="ml-auto text-muted-foreground sm:ml-1" />
           </Button>
         }
       />
@@ -85,7 +84,6 @@ export const DateFilter = () => {
         align="start"
       >
         <Calendar
-          disabled={false}
           autoFocus
           mode="range"
           defaultMonth={date?.from}

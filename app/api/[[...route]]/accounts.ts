@@ -1,15 +1,13 @@
 import { Hono } from "hono";
 import { db } from "@/db/drizzle";
 import { accounts, insertAccountSchema } from "@/db/schema";
-import { clerkMiddleware, getAuth } from "@clerk/hono";
+import { getAuth } from "@clerk/hono";
 import { and, eq, inArray } from "drizzle-orm";
 import { zValidator } from "@hono/zod-validator";
 import { createId } from "@paralleldrive/cuid2";
 import { z } from "zod";
 
 const app = new Hono()
-  // Aplica autenticación de Clerk a todas las rutas de este submódulo
-  .use("*", clerkMiddleware())
 
   // 1. Listar Cuentas
   .get("/", async (c) => {

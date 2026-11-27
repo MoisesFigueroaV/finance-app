@@ -55,7 +55,7 @@ export const CategoriesForm = ({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(handleSubmit)}
-        className="space-y-4 pt-4"
+        className="space-y-4 px-4 pb-4"
       >
         <FormField
           name="name"
@@ -66,7 +66,7 @@ export const CategoriesForm = ({
               <FormControl>
                 <Input
                   disabled={disabled}
-                  placeholder="e.g. Cash, Bank, Credit Card"
+                  placeholder="e.g. Food, Travel, Rent"
                   {...field}
                 />
               </FormControl>
@@ -76,7 +76,7 @@ export const CategoriesForm = ({
         />
 
         <Button className="w-full" disabled={disabled} type="submit">
-          {id ? "Save changes" : "Create categories"}
+          {id ? "Save changes" : "Create category"}
         </Button>
 
         {!!id && (
@@ -87,8 +87,8 @@ export const CategoriesForm = ({
             className="w-full"
             variant="outline"
           >
-            <Trash className="size-4 mr-2" />
-            Delete categories
+            <Trash />
+            Delete category
           </Button>
         )}
       </form>

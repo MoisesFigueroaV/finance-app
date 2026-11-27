@@ -24,9 +24,9 @@ export const useEditCategories = (id?: string) => {
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Account updated");
-      // Revalida las consultas de la cuenta individual y la lista general
-      queryClient.invalidateQueries({ queryKey: ["categories", { id }] });
+      toast.success("Category updated");
+      // Revalida la categoría individual, la lista y las transacciones relacionadas
+      queryClient.invalidateQueries({ queryKey: ["category", { id }] });
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
     },

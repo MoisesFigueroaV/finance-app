@@ -22,6 +22,21 @@ const EditCategorySheet = dynamic(
   { ssr: false }
 );
 
+const NewTransactionSheet = dynamic(
+  () => import("@/features/transactions/components/new-transaction-sheet").then((mod) => mod.NewTransactionSheet),
+  { ssr: false }
+);
+
+const EditTransactionSheet = dynamic(
+  () => import("@/features/transactions/components/edit-transaction-sheet").then((mod) => mod.EditTransactionSheet),
+  { ssr: false }
+);
+
+const SubscriptionModal = dynamic(
+  () => import("@/features/subscriptions/components/subscription-modal").then((mod) => mod.SubscriptionModal),
+  { ssr: false }
+);
+
 export const SheetProvider = () => {
   return (
     <>
@@ -30,6 +45,11 @@ export const SheetProvider = () => {
 
       <NewCategorySheet />
       <EditCategorySheet />
+
+      <NewTransactionSheet />
+      <EditTransactionSheet />
+
+      <SubscriptionModal />
     </>
   );
 };

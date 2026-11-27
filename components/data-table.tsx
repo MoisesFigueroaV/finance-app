@@ -1,9 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { ChevronLeft, ChevronRight, Inbox, Search, Trash2 } from "lucide-react";
 import {
   type ColumnFiltersState,
   type ColumnDef,
+  type PaginationState,
   type Row,
   type RowData,
   type RowSelectionState,
@@ -16,6 +18,7 @@ import {
   type DataTableFeatures,
 } from "@/components/data-table-features";
 
+import { useConfirm } from "@/app/hooks/use-confirm";
 import {
   Table,
   TableBody,
@@ -24,30 +27,41 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Input } from "@/components/ui/input"
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Trash2 } from "lucide-react";
 
 interface DataTableProps<TData extends RowData> {
   columns: ColumnDef<DataTableFeatures, TData>[];
   data: TData[];
   filterKey: string;
+  filterPlaceholder?: string;
   onDelete?: (rows: Row<DataTableFeatures, TData>[]) => void;
   disabled?: boolean;
+  emptyMessage?: string;
 }
 
 export function DataTable<TData extends RowData>({
   columns,
   data,
   filterKey,
+  filterPlaceholder,
   onDelete,
   disabled,
+  emptyMessage = "No results.",
 }: DataTableProps<TData>) {
+  const [ConfirmDialog, confirm] = useConfirm(
+    "Are you sure?",
+    "You are about to perform a bulk delete. This cannot be undone."
+  );
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] =
     React.useState<ColumnFiltersState>([]);
   const [rowSelection, setRowSelection] =
     React.useState<RowSelectionState>({});
+  const [pagination, setPagination] = React.useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: 10,
+  });
 
   const table = useTable({
     features: dataTableFeatures,
@@ -56,47 +70,61 @@ export function DataTable<TData extends RowData>({
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onRowSelectionChange: setRowSelection,
+    onPaginationChange: setPagination,
     state: {
       sorting,
       columnFilters,
       rowSelection,
+      pagination,
     },
   });
 
+  const selectedRows = table.getFilteredSelectedRowModel().rows;
+
+  const handleDelete = async () => {
+    const ok = await confirm();
+
+    if (ok) {
+      onDelete?.(selectedRows);
+      table.resetRowSelection();
+    }
+  };
+
   return (
-    <div>
-      {filterKey && (
-        <div className="flex items-center py-4">
+    <div className="space-y-4">
+      <ConfirmDialog />
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="relative w-full sm:max-w-xs">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder={`Filter ${filterKey}...`}
+            placeholder={filterPlaceholder ?? `Search ${filterKey}...`}
             value={(table.getColumn(filterKey)?.getFilterValue() as string) ?? ""}
             onChange={(event) =>
               table.getColumn(filterKey)?.setFilterValue(event.target.value)
             }
-            className="max-w-sm"
+            className="h-9 pl-8"
           />
-          {table.getFilteredSelectedRowModel().rows.length > 0 && (
-            <Button
-              disabled={disabled}
-              onClick={() => onDelete?.(table.getFilteredSelectedRowModel().rows)}
-              size="sm"
-              variant="outline"
-              className="ml-auto font-normal text-xs"
-            >
-              <Trash2 className="mr-2 size-4" />
-              Delete ({table.getFilteredSelectedRowModel().rows.length})
-            </Button>
-          )}
         </div>
-      )}
+        {selectedRows.length > 0 && onDelete && (
+          <Button
+            disabled={disabled}
+            onClick={handleDelete}
+            variant="destructive"
+            className="h-9 sm:ml-auto"
+          >
+            <Trash2 />
+            Delete ({selectedRows.length})
+          </Button>
+        )}
+      </div>
 
-      <div className="rounded-md border">
+      <div className="overflow-hidden rounded-xl border">
         <Table>
-          <TableHeader>
+          <TableHeader className="bg-muted/50">
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
+              <TableRow key={headerGroup.id} className="hover:bg-transparent">
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id}>
+                  <TableHead key={header.id} className="text-muted-foreground">
                     {header.isPlaceholder ? null : (
                       <table.FlexRender header={header} />
                     )}
@@ -121,22 +149,51 @@ export function DataTable<TData extends RowData>({
                 </TableRow>
               ))
             ) : (
-              <TableRow>
+              <TableRow className="hover:bg-transparent">
                 <TableCell
                   colSpan={table.getAllColumns().length}
-                  className="h-24 text-center"
+                  className="h-40 text-center"
                 >
-                  No results.
+                  <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                    <Inbox className="size-6" />
+                    <span className="text-sm">{emptyMessage}</span>
+                  </div>
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center py-4">
-        <div className="flex-1 text-sm text-muted-foreground">
-          {table.getFilteredSelectedRowModel().rows.length} of{" "}
-          {table.getFilteredRowModel().rows.length} row(s) selected.
+
+      <div className="flex items-center justify-between gap-4 text-sm text-muted-foreground">
+        <span>
+          {selectedRows.length > 0
+            ? `${selectedRows.length} of ${table.getFilteredRowModel().rows.length} selected`
+            : `${table.getFilteredRowModel().rows.length} total`}
+        </span>
+        <div className="flex items-center gap-2">
+          <span className="hidden sm:inline">
+            Page {pagination.pageIndex + 1} of{" "}
+            {Math.max(table.getPageCount(), 1)}
+          </span>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            aria-label="Previous page"
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+          >
+            <ChevronLeft />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            aria-label="Next page"
+            onClick={() => table.nextPage()}
+            disabled={!table.getCanNextPage()}
+          >
+            <ChevronRight />
+          </Button>
         </div>
       </div>
     </div>

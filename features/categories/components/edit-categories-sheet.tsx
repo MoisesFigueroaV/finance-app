@@ -1,7 +1,9 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
+
 import { useOpenCategories } from "@/features/categories/hooks/use-open-categories";
-import { useGetCategory } from "@/features/categories/api/use-get-category"; // <-- Usar singular (useGetCategory)
+import { useGetCategory } from "@/features/categories/api/use-get-category";
 import { useEditCategories } from "@/features/categories/api/use-edit-categories";
 import { useDeleteCategories } from "@/features/categories/api/use-delete-categories";
 import { CategoriesForm } from "@/features/categories/components/categories-form";
@@ -14,7 +16,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
 
 type FormValues = {
   name: string;
@@ -63,7 +64,7 @@ export const EditCategoriesSheet = () => {
     <>
       <ConfirmDialog />
       <Sheet open={isOpen} onOpenChange={onClose}>
-        <SheetContent className="space-y-4">
+        <SheetContent className="overflow-y-auto">
           <SheetHeader>
             <SheetTitle>Edit Category</SheetTitle>
             <SheetDescription>
@@ -73,7 +74,7 @@ export const EditCategoriesSheet = () => {
 
           {isLoading ? (
             <div className="absolute inset-0 flex items-center justify-center">
-              <Skeleton className="size-4 text-muted-foreground animate-spin" />
+              <Loader2 className="size-4 text-muted-foreground animate-spin" />
             </div>
           ) : (
             <CategoriesForm

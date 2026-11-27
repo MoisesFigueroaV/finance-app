@@ -25,12 +25,12 @@ export const UploadButton = ({ onUpload }: Props) => {
       {({ getRootProps }: RenderProps) => (
         <Button
           type="button"
-          size="sm"
-          className="w-full lg:w-auto"
+          variant="outline"
+          className="h-9"
           {...getRootProps()}
         >
-          <Upload className="size-4 mr-2" />
-          Import
+          <Upload />
+          Import CSV
         </Button>
       )}
     </CSVReader>

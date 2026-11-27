@@ -1,95 +1,65 @@
 "use client";
 
-import { useState } from "react";
-import { useMedia } from "react-use";
-import { Menu } from "lucide-react";
-
-import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  ArrowLeftRight,
+  LayoutDashboard,
+  Settings,
+  Tags,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
-import { Button } from "@/components/ui/button";
-import { NavButton } from "@/components/ui/nav-button";
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 
-const routes = [
-  {
-    href: "/",
-    label: "Overview"
-  },
-  {
-    href: "/transactions",
-    label: "Transactions"
-  },
-  {
-    href: "/accounts",
-    label: "Accounts"
-  },
-  {
-    href: "/categories",
-    label: "Categories"
-  },
-  {
-    href: "/settings",
-    label: "Settings"
-  }
+type Route = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+};
+
+export const routes: Route[] = [
+  { href: "/", label: "Overview", icon: LayoutDashboard },
+  { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
+  { href: "/accounts", label: "Accounts", icon: Wallet },
+  { href: "/categories", label: "Categories", icon: Tags },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
-export const Navigation = () => {
-  const [isOpen, setIsOpen] = useState(false);
+export const isRouteActive = (pathname: string, href: string) =>
+  href === "/" ? pathname === "/" : pathname.startsWith(href);
 
+type Props = {
+  onNavigate?: () => void;
+};
+
+export const Navigation = ({ onNavigate }: Props) => {
   const pathname = usePathname();
-  const router = useRouter();
-  const isMobile = useMedia("(max-width: 1024px)", false);
-
-  const onClick = (href: string) => {
-    router.push(href);
-    setIsOpen(false);
-  }
-
-  if (isMobile) {
-    return (
-      <Sheet open={isOpen} onOpenChange={setIsOpen}>
-        <SheetTrigger
-          className={cn(
-            buttonVariants({ variant: "ghost", size: "sm" }),
-            "font-normal bg-white/10 hover:bg-white/20 hover:text-white border-none focus-visible:ring-offset-0 focus-visible:ring-transparent outline-none text-white focus:bg-white/30 transition cursor-pointer"
-          )}
-        >
-          <Menu className="size-4" />
-        </SheetTrigger>
-        <SheetContent side="left" className="px-2">
-          <nav className="flex flex-col gap-y-2 pt-6">
-            {routes.map((route) => (
-              <Button
-                key={route.href}
-                variant={route.href === pathname ? "secondary" : "ghost"}
-                onClick={() => onClick(route.href)}
-                className="w-full justify-start"
-              >
-                {route.label}
-              </Button>
-            ))}
-          </nav>
-        </SheetContent>
-      </Sheet>
-    );
-  }
 
   return (
-    <nav className="hidden lg:flex items-center gap-x-2 overflow-x-auto">
-      {routes.map((route) => (
-        <NavButton
-          key={route.href}
-          href={route.href}
-          label={route.label}
-          isActive={ pathname === route.href }
-        />
-      ))}
+    <nav className="flex flex-col gap-1">
+      {routes.map(({ href, label, icon: Icon }) => {
+        const isActive = isRouteActive(pathname, href);
+
+        return (
+          <Link
+            key={href}
+            href={href}
+            onClick={onNavigate}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+              "outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+              isActive && "bg-sidebar-accent text-sidebar-accent-foreground"
+            )}
+          >
+            <Icon className="size-4 shrink-0" />
+            {label}
+          </Link>
+        );
+      })}
     </nav>
-  )
+  );
 };

@@ -1,6 +1,15 @@
 "use client";
 
+import { CalendarDays } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 // Cuántos años hacia atrás se ofrecen en el selector
 const YEARS_BACK = 5;
@@ -11,10 +20,13 @@ export const YearFilter = () => {
   const params = useSearchParams();
 
   const currentYear = new Date().getFullYear();
-  const years = Array.from(
-    { length: YEARS_BACK + 1 },
-    (_, i) => String(currentYear - i)
-  );
+  const items = [
+    { value: "all", label: "All years" },
+    ...Array.from({ length: YEARS_BACK + 1 }, (_, i) => {
+      const year = String(currentYear - i);
+      return { value: year, label: year };
+    }),
+  ];
 
   // El año seleccionado se deduce de from/to en la URL
   const from = params.get("from");
@@ -25,7 +37,9 @@ export const YearFilter = () => {
       ? year
       : "all";
 
-  const onChange = (value: string) => {
+  const onChange = (value: string | null) => {
+    if (!value) return;
+
     const query = new URLSearchParams(params.toString());
 
     if (value === "all") {
@@ -41,18 +55,18 @@ export const YearFilter = () => {
   };
 
   return (
-    <select
-      value={selected}
-      onChange={(e) => onChange(e.target.value)}
-      aria-label="Filter by year"
-      className="h-8 w-full lg:w-auto rounded-md border border-input bg-background px-3 text-sm"
-    >
-      <option value="all">All years</option>
-      {years.map((y) => (
-        <option key={y} value={y}>
-          {y}
-        </option>
-      ))}
-    </select>
+    <Select items={items} value={selected} onValueChange={onChange}>
+      <SelectTrigger className="h-9 w-full bg-card sm:w-auto sm:min-w-36" aria-label="Filter by year">
+        <CalendarDays className="text-muted-foreground" />
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {items.map((item) => (
+          <SelectItem key={item.value} value={item.value}>
+            {item.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 };

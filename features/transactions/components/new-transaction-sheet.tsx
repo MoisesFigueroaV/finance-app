@@ -1,7 +1,6 @@
-import { z } from "zod";
 import { Loader2 } from "lucide-react";
 
-import { TransactionForm } from "@/features/transactions/components/transaction-form";
+import { TransactionForm, type ApiFormValues } from "@/features/transactions/components/transaction-form";
 import { useNewTransaction } from "@/features/transactions/hooks/use-new-transaction";
 import { useCreateTransaction } from "@/features/transactions/api/use-create-transaction";
 
@@ -11,7 +10,6 @@ import { useCreateCategories } from "@/features/categories/api/use-create-catego
 import { useGetAccounts } from "@/features/accounts/api/use-get-accounts";
 import { useCreateAccount } from "@/features/accounts/api/use-create-account";
 
-import { insertTransactionSchema } from "@/db/schema";
 import {
   Sheet,
   SheetContent,
@@ -20,11 +18,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 
-const formSchema = insertTransactionSchema.omit({
-  id: true,
-});
-
-type FormValues = z.input<typeof formSchema>;
+type FormValues = ApiFormValues;
 
 export const NewTransactionSheet = () => {
   const { isOpen, onClose } = useNewTransaction();
@@ -70,7 +64,7 @@ export const NewTransactionSheet = () => {
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="space-y-4">
+      <SheetContent className="overflow-y-auto">
         <SheetHeader>
           <SheetTitle>
             New Transaction

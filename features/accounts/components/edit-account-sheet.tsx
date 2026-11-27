@@ -64,7 +64,7 @@ export const EditAccountSheet = () => {
     <>
       <ConfirmDialog />
       <Sheet open={isOpen} onOpenChange={onClose}>
-        <SheetContent className="space-y-4">
+        <SheetContent className="overflow-y-auto">
           <SheetHeader>
             <SheetTitle>Edit Account</SheetTitle>
             <SheetDescription>

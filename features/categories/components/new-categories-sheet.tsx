@@ -26,17 +26,17 @@ export const NewCategoriesSheet = () => {
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="space-y-4 px-6">
+      <SheetContent className="overflow-y-auto">
         <SheetHeader>
-          <SheetTitle className="text-center">New Categories</SheetTitle>
-          <SheetDescription className="text-center">
-            Create a new categories to track your transactions.
+          <SheetTitle>New Category</SheetTitle>
+          <SheetDescription>
+            Create a new category to organize your transactions.
           </SheetDescription>
         </SheetHeader>
 
         <CategoriesForm
           onSubmit={onSubmit}
-          disabled={false}
+          disabled={mutation.isPending}
           defaultValues={{
             name: "",
           }}

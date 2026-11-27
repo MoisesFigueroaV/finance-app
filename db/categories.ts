@@ -14,4 +14,7 @@ export const categoriesRelations = relations(categories, ({ many }) => ({
   transactions: many(transactions),
 }));
 
-export const insertCategorySchema = createInsertSchema(categories);
+export const insertCategorySchema = createInsertSchema(categories).omit({
+  id: true,
+  userId: true,
+});

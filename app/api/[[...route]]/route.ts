@@ -8,11 +8,10 @@ import transactions from "./transactions";
 import summary from "./summary";
 import subscriptions from "./subscriptions";
 
-const app = new Hono().basePath("/api");
-
-app.use("*", clerkMiddleware());
-
-const routes = app
+// Clerk se aplica una sola vez para toda la API; cada ruta valida auth con getAuth(c)
+const app = new Hono()
+  .basePath("/api")
+  .use("*", clerkMiddleware())
   .route("/accounts", accounts)
   .route("/categories", categories)
   .route("/transactions", transactions)
@@ -24,4 +23,4 @@ export const POST = handle(app);
 export const PATCH = handle(app);
 export const DELETE = handle(app);
 
-export type AppType = typeof routes;
+export type AppType = typeof app;

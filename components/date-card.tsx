@@ -1,27 +1,21 @@
-import { IconType } from "react-icons";
-import { VariantProps, cva } from "class-variance-authority";
+import type { LucideIcon } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { cva, type VariantProps } from "class-variance-authority";
 
-import { Skeleton } from "./ui/skeleton";
 import { cn, formatCurrency, formatPercentage } from "@/lib/utils";
 import { CountUp } from "@/components/count-up";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent } from "@/components/ui/card";
 
-const boxVariant = cva(
-  "shrink-0 rounded-md p-3",
+const iconBoxVariant = cva(
+  "flex size-10 shrink-0 items-center justify-center rounded-xl",
   {
     variants: {
       variant: {
-        default: "bg-blue-500/20",
-        success: "bg-emerald-500/20",
-        danger: "bg-rose-500/20",
-        warning: "bg-yellow-500/20",
-      }
+        default: "bg-primary/10 text-primary",
+        success: "bg-success/12 text-success",
+        danger: "bg-destructive/12 text-destructive",
+      },
     },
     defaultVariants: {
       variant: "default",
@@ -29,34 +23,15 @@ const boxVariant = cva(
   },
 );
 
-
-const iconVariant = cva(
-  "size-6",
-  {
-    variants: {
-      variant: {
-        default: "fill-blue-500",
-        success: "fill-emerald-500",
-        danger: "fill-rose-500",
-        warning: "fill-yellow-500",
-      }
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  },
-);
-
-type BoxVariants = VariantProps<typeof boxVariant>;
-type IconVariants = VariantProps<typeof iconVariant>;
-
-interface DataCardProps extends BoxVariants, IconVariants {
-  icon: IconType;
+interface DataCardProps extends VariantProps<typeof iconBoxVariant> {
+  icon: LucideIcon;
   title: string;
   value?: number;
   dateRange: string;
   percentageChange?: number;
-};
+  /** Para gastos, una subida es negativa */
+  invertTrend?: boolean;
+}
 
 export const DataCard = ({
   icon: Icon,
@@ -65,24 +40,27 @@ export const DataCard = ({
   variant,
   dateRange,
   percentageChange = 0,
+  invertTrend = false,
 }: DataCardProps) => {
+  const isUp = percentageChange > 0;
+  const isGood = invertTrend ? percentageChange < 0 : percentageChange > 0;
+  const TrendIcon = isUp ? ArrowUpRight : ArrowDownRight;
+
   return (
-    <Card className="border-none drop-shadow-sm">
-      <CardHeader className="flex flex-row items-center justify-between gap-x-4">
-        <div className="space-y-2">
-          <CardTitle className="text-2xl line-clamp-1">
-            {title}
-          </CardTitle>
-          <CardDescription className="line-clamp1">
-            {dateRange}
-          </CardDescription>
+    <Card>
+      <CardContent className="space-y-4">
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-muted-foreground">{title}</p>
+            <p className="text-xs text-muted-foreground/80 line-clamp-1">
+              {dateRange}
+            </p>
+          </div>
+          <div className={cn(iconBoxVariant({ variant }))}>
+            <Icon className="size-5" />
+          </div>
         </div>
-        <div className={cn(boxVariant({ variant }))}>
-          <Icon className={cn(iconVariant({ variant }))} />
-        </div>
-      </CardHeader>
-      <CardContent>
-        <h1 className="font-bold text-2xl mb-2 line-clamp-1 break-all">
+        <p className="text-3xl font-semibold tracking-tight tabular-nums line-clamp-1 break-all">
           <CountUp
             preserveValue
             start={0}
@@ -91,14 +69,21 @@ export const DataCard = ({
             decimalPlaces={2}
             formattingFn={formatCurrency}
           />
-        </h1>
-        <p className={cn(
-          "text-muted-foreground text-sm line-clamp-1",
-          percentageChange > 0 && "text-emerald-500",
-          percentageChange < 0 && "text-rose-500",
-        )}>
-          {formatPercentage(percentageChange, { addPrefix: true })} from last period
         </p>
+        <div className="flex items-center gap-2 text-sm">
+          <span
+            className={cn(
+              "inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums",
+              percentageChange === 0 && "bg-muted text-muted-foreground",
+              percentageChange !== 0 && isGood && "bg-success/12 text-success",
+              percentageChange !== 0 && !isGood && "bg-destructive/12 text-destructive",
+            )}
+          >
+            {percentageChange !== 0 && <TrendIcon className="size-3.5" />}
+            {formatPercentage(percentageChange, { addPrefix: true })}
+          </span>
+          <span className="text-muted-foreground">vs. last period</span>
+        </div>
       </CardContent>
     </Card>
   );
@@ -106,17 +91,17 @@ export const DataCard = ({
 
 export const DataCardLoading = () => {
   return (
-    <Card className="borer-none drop-shadow-sm h-48">
-      <CardHeader className="flex flex-row items-center jsutify-between gap-x-4">
-        <div className="space-y-2">
-          <Skeleton className="h-6 w-24" />
-          <Skeleton className="h-4 w-40" />
+    <Card>
+      <CardContent className="space-y-4">
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-3 w-32" />
+          </div>
+          <Skeleton className="size-10 rounded-xl" />
         </div>
-        <Skeleton className="size-12" />
-      </CardHeader>
-      <CardContent>
-        <Skeleton className="shrink-0 h-10 w-24 mb-2" />
-        <Skeleton className="shrink-0 h-4 w-40" />
+        <Skeleton className="h-9 w-40" />
+        <Skeleton className="h-5 w-36" />
       </CardContent>
     </Card>
   );

@@ -1,14 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { InferRequestType, InferResponseType } from "hono";
+import { InferResponseType } from "hono";
 import { toast } from "sonner";
 
 import { client } from "@/lib/hono";
 
 // Extraemos los tipos de respuesta y petición de la ruta específica
 type ResponseType = InferResponseType<
-  typeof client.api.accounts[":id"]["$delete"]
->;
-type RequestType = InferRequestType<
   typeof client.api.accounts[":id"]["$delete"]
 >;
 

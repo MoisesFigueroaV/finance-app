@@ -11,7 +11,7 @@ import {
 import { formatPercentage } from "@/lib/utils";
 import { CategoryTooltip } from "@/components/category-tooltip";
 
-const COLORS = ["#0062FF", "#12C6FF", "#FF647F", "#FF9354"];
+const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
 type Props = {
   data: {

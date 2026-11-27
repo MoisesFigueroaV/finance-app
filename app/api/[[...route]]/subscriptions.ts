@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 import { createId } from "@paralleldrive/cuid2";
-import { clerkMiddleware, getAuth } from "@hono/clerk-auth";
+import { getAuth } from "@clerk/hono";
 import {
   createCheckout,
   getSubscription
@@ -17,7 +17,6 @@ setupLemon();
 const app = new Hono()
   .get(
     "/current",
-    clerkMiddleware(),
     async (c) => {
       const auth = getAuth(c);
 
@@ -35,7 +34,6 @@ const app = new Hono()
   )
   .post(
     "/checkout",
-    clerkMiddleware(),
     async (c) => {
       const auth = getAuth(c);
 

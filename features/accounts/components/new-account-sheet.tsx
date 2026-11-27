@@ -26,17 +26,17 @@ export const NewAccountSheet = () => {
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="space-y-4 px-6">
+      <SheetContent className="overflow-y-auto">
         <SheetHeader>
-          <SheetTitle className="text-center">New Account</SheetTitle>
-          <SheetDescription className="text-center">
+          <SheetTitle>New Account</SheetTitle>
+          <SheetDescription>
             Create a new account to track your transactions.
           </SheetDescription>
         </SheetHeader>
 
         <AccountForm
           onSubmit={onSubmit}
-          disabled={false}
+          disabled={mutation.isPending}
           defaultValues={{
             name: "",
           }}

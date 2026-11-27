@@ -1,11 +1,10 @@
-import { z } from "zod";
 import { Loader2 } from "lucide-react";
 
 import { useGetTransaction } from "@/features/transactions/api/use-get-transaction";
 import { useOpenTransaction } from "@/features/transactions/hooks/use-open-transaction";
 import { useEditTransaction } from "@/features/transactions/api/use-edit-transaction";
 import { useDeleteTransaction } from "@/features/transactions/api/use-delete-transaction";
-import { TransactionForm } from "@/features/transactions/components/transaction-form";
+import { TransactionForm, type ApiFormValues } from "@/features/transactions/components/transaction-form";
 
 import { useGetCategories } from "@/features/categories/api/use-get-categories";
 import { useCreateCategories } from "@/features/categories/api/use-create-categories";
@@ -14,7 +13,6 @@ import { useGetAccounts } from "@/features/accounts/api/use-get-accounts";
 import { useCreateAccount } from "@/features/accounts/api/use-create-account";
 
 import { useConfirm } from "@/app/hooks/use-confirm";
-import { insertTransactionSchema } from "@/db/schema";
 import {
   Sheet,
   SheetContent,
@@ -23,11 +21,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 
-const formSchema = insertTransactionSchema.omit({
-  id: true,
-});
-
-type FormValues = z.input<typeof formSchema>;
+type FormValues = ApiFormValues;
 
 export const EditTransactionSheet = () => {
   const { isOpen, onClose, id } = useOpenTransaction();
@@ -115,7 +109,7 @@ export const EditTransactionSheet = () => {
     <>
       <ConfirmDialog />
       <Sheet open={isOpen} onOpenChange={onClose}>
-        <SheetContent className="space-y-4">
+        <SheetContent className="overflow-y-auto">
           <SheetHeader>
             <SheetTitle>
               Edit Transaction

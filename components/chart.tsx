@@ -21,6 +21,12 @@ import { BarVariant } from "@/components/bar-variant";
 import { LineVariant } from "@/components/line-variant";
 import { Skeleton } from "@/components/ui/skeleton";
 
+const CHART_TYPES = [
+  { value: "area", label: "Area chart" },
+  { value: "line", label: "Line chart" },
+  { value: "bar", label: "Bar chart" },
+];
+
 type Props = {
   data?: {
     date: string;
@@ -43,19 +49,20 @@ export const Chart = ({ data = [] }: Props) => {
   };
 
   return (
-    <Card className="border-none drop-shadow-sm">
-      <CardHeader className="flex space-y-2 lg:space-y-0 lg:flex-row lg:items-center justify-between">
-        <CardTitle className="text-xl line-clamp-1">
+    <Card className="h-full">
+      <CardHeader className="flex flex-row items-center justify-between gap-4">
+        <CardTitle className="text-base font-semibold line-clamp-1">
           Transactions
         </CardTitle>
         <Select
-          defaultValue={chartType}
+          items={CHART_TYPES}
+          value={chartType}
           onValueChange={(value) => {
             if (!value) return;
             onTypeChange(value);
           }}
         >
-          <SelectTrigger className="lg:w-auto h-9 rounded-md px-3">
+          <SelectTrigger size="sm" className="w-auto">
             <SelectValue placeholder="Chart type" />
           </SelectTrigger>
           <SelectContent>
@@ -88,11 +95,14 @@ export const Chart = ({ data = [] }: Props) => {
       </CardHeader>
       <CardContent>
         {data.length === 0 ? (
-          <div className="flex flex-col gap-y-4 items-center justify-center h-[350px] w-full">
-            <FileSearch className="size-6 text-muted-foreground" />
-            <p className="text-muted-foreground text-sm">
-              No data for this period
-            </p>
+          <div className="flex flex-col gap-y-3 items-center justify-center h-87.5 w-full text-center">
+            <span className="flex size-12 items-center justify-center rounded-full bg-muted">
+              <FileSearch className="size-5 text-muted-foreground" />
+            </span>
+            <div className="space-y-1">
+              <p className="text-sm font-medium">No data for this period</p>
+              <p className="text-sm text-muted-foreground">Try another date range or add transactions.</p>
+            </div>
           </div>
         ) : (
           <>
@@ -108,14 +118,14 @@ export const Chart = ({ data = [] }: Props) => {
 
 export const ChartLoading = () => {
   return (
-    <Card className="border-none drop-shadow-sm">
-      <CardHeader className="flex space-y-2 lg:space-y-0 lg:flex-row lg:items-center justify-between">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-8 lg:w-30 w-full" />
+    <Card className="h-full">
+      <CardHeader className="flex flex-row items-center justify-between gap-4">
+        <Skeleton className="h-6 w-32" />
+        <Skeleton className="h-8 w-28" />
       </CardHeader>
       <CardContent>
         <div className="h-87.5 w-full flex items-center justify-center">
-          <Loader2 className="h-6 w-6 text-slate-300 animate-spin" />
+          <Loader2 className="size-6 text-muted-foreground animate-spin" />
         </div>
       </CardContent>
     </Card>

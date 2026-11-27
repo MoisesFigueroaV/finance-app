@@ -1,6 +1,7 @@
 "use client";
 
 import qs from "query-string";
+import { Wallet } from "lucide-react";
 import {
   useRouter,
   usePathname,
@@ -50,20 +51,26 @@ export const AccountFilter = () => {
     router.push(url);
   };
 
+  const items = [
+    { value: "all", label: "All accounts" },
+    ...(accounts ?? []).map((account) => ({ value: account.id, label: account.name })),
+  ];
+
   return (
     <Select
+      items={items}
       value={accountId}
       onValueChange={onChange}
       disabled={isLoadingAccounts || isLoadingSummary}
     >
-      <SelectTrigger className="lg:w-auto w-full h-9 rounded-md px-3 font-normal bg-white/10 hover:bg-white/20 hover:text-white border-none focus:ring-offset-0 focus:ring-transparent outline-none text-white focus:bg-white/30 transition">
+      <SelectTrigger className="h-9 w-full bg-card sm:w-auto sm:min-w-44">
+        <Wallet className="text-muted-foreground" />
         <SelectValue placeholder="Select account" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="all">All accounts</SelectItem>
-        {accounts?.map((account) => (
-          <SelectItem key={account.id} value={account.id}>
-            {account.name}
+        {items.map((item) => (
+          <SelectItem key={item.value} value={item.value}>
+            {item.label}
           </SelectItem>
         ))}
       </SelectContent>

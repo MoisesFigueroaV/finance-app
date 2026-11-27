@@ -55,7 +55,7 @@ export const AccountForm = ({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(handleSubmit)}
-        className="space-y-4 pt-4"
+        className="space-y-4 px-4 pb-4"
       >
         <FormField
           name="name"
@@ -87,7 +87,7 @@ export const AccountForm = ({
             className="w-full"
             variant="outline"
           >
-            <Trash className="size-4 mr-2" />
+            <Trash />
             Delete account
           </Button>
         )}

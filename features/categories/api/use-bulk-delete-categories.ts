@@ -4,10 +4,10 @@ import { toast } from "sonner";
 
 import { client } from "@/lib/hono";
 
-const bulkDeleteRequest = client.api.categories["bulk-delete"].$post;
+type BulkDeleteRequest = typeof client.api.categories["bulk-delete"]["$post"];
 
-type ResponseType = InferResponseType<typeof bulkDeleteRequest>;
-type RequestType = InferRequestType<typeof bulkDeleteRequest>["json"];
+type ResponseType = InferResponseType<BulkDeleteRequest>;
+type RequestType = InferRequestType<BulkDeleteRequest>["json"];
 
 export const useBulkDeleteCategories = () => {
   const queryClient = useQueryClient();

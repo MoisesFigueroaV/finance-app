@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { clerkMiddleware, getAuth } from "@clerk/hono";
+import { getAuth } from "@clerk/hono";
 import { zValidator } from "@hono/zod-validator";
 import { eq, and, inArray } from "drizzle-orm";
 import { createId } from "@paralleldrive/cuid2";
@@ -9,7 +9,7 @@ import { db } from "@/db/drizzle";
 import { categories, insertCategorySchema } from "@/db/schema";
 
 const app = new Hono()
-  .get("/", clerkMiddleware(), async (c) => {
+  .get("/", async (c) => {
     const auth = getAuth(c);
 
     if (!auth?.userId) {
@@ -28,7 +28,6 @@ const app = new Hono()
   })
   .get(
     "/:id",
-    clerkMiddleware(),
     zValidator(
       "param",
       z.object({
@@ -66,7 +65,6 @@ const app = new Hono()
   )
   .post(
     "/",
-    clerkMiddleware(),
     zValidator(
       "json",
       insertCategorySchema.pick({
@@ -95,7 +93,6 @@ const app = new Hono()
   )
   .post(
     "/bulk-delete",
-    clerkMiddleware(),
     zValidator(
       "json",
       z.object({
@@ -127,7 +124,6 @@ const app = new Hono()
   )
   .patch(
     "/:id",
-    clerkMiddleware(),
     zValidator(
       "param",
       z.object({
@@ -170,7 +166,6 @@ const app = new Hono()
   )
   .delete(
     "/:id",
-    clerkMiddleware(),
     zValidator(
       "param",
       z.object({

@@ -6,7 +6,7 @@ import { InferResponseType } from "hono";
 import { client } from "@/lib/hono";
 import { type DataTableFeatures } from "@/components/data-table-features";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Actions } from "@/components/actions";
+import { Actions } from "@/features/accounts/components/actions";
 
 export type ResponseType = InferResponseType<typeof client.api.accounts.$get, 200>["data"][number];
 

@@ -56,12 +56,14 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
     header: ({ column }) => (
       <Button
         variant="ghost"
+        size="sm"
+        className="-ml-2.5"
         onClick={() =>
           column.toggleSorting(column.getIsSorted() === "asc")
         }
       >
         Date
-        <ArrowUpDown className="ml-2 h-4 w-4" />
+        <ArrowUpDown className="text-muted-foreground" />
       </Button>
     ),
     cell: ({ row }) => {
@@ -69,7 +71,7 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
 
       return (
         <span>
-          {format(date, "dd MMMM, yyyy")}
+          {format(date, "dd MMM, yyyy")}
         </span>
       );
     },
@@ -79,12 +81,14 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
     header: ({ column }) => (
       <Button
         variant="ghost"
+        size="sm"
+        className="-ml-2.5"
         onClick={() =>
           column.toggleSorting(column.getIsSorted() === "asc")
         }
       >
         Category
-        <ArrowUpDown className="ml-2 h-4 w-4" />
+        <ArrowUpDown className="text-muted-foreground" />
       </Button>
     ),
     cell: ({ row }) => (
@@ -100,12 +104,14 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
     header: ({ column }) => (
       <Button
         variant="ghost"
+        size="sm"
+        className="-ml-2.5"
         onClick={() =>
           column.toggleSorting(column.getIsSorted() === "asc")
         }
       >
         Payee
-        <ArrowUpDown className="ml-2 h-4 w-4" />
+        <ArrowUpDown className="text-muted-foreground" />
       </Button>
     ),
   },
@@ -114,12 +120,14 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
     header: ({ column }) => (
       <Button
         variant="ghost"
+        size="sm"
+        className="-ml-2.5"
         onClick={() =>
           column.toggleSorting(column.getIsSorted() === "asc")
         }
       >
         Amount
-        <ArrowUpDown className="ml-2 h-4 w-4" />
+        <ArrowUpDown className="text-muted-foreground" />
       </Button>
     ),
     cell: ({ row }) => {
@@ -127,8 +135,8 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
 
       return (
         <Badge
-          variant={amount < 0 ? "destructive" : "primary"}
-          className="text-xs font-medium px-3.5 py-2.5"
+          variant={amount < 0 ? "destructive" : "success"}
+          className="tabular-nums"
         >
           {formatCurrency(amount)}
         </Badge>
@@ -140,12 +148,14 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
     header: ({ column }) => (
       <Button
         variant="ghost"
+        size="sm"
+        className="-ml-2.5"
         onClick={() =>
           column.toggleSorting(column.getIsSorted() === "asc")
         }
       >
         Account
-        <ArrowUpDown className="ml-2 h-4 w-4" />
+        <ArrowUpDown className="text-muted-foreground" />
       </Button>
     ),
     cell: ({ row }) => (

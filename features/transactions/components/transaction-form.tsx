@@ -31,12 +31,8 @@ const formSchema = z.object({
   notes: z.string().nullable().optional(),
 });
 
-const apiSchema = insertTransactionSchema.omit({
-  id: true,
-});
-
 type FormValues = z.infer<typeof formSchema>;
-type ApiFormValues = z.input<typeof apiSchema>;
+export type ApiFormValues = Omit<z.input<typeof insertTransactionSchema>, "id">;
 
 type Props = {
   id?: string;
@@ -104,7 +100,7 @@ export const TransactionForm = ({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(handleSubmit, handleInvalid)}
-        className="space-y-4 pt-4"
+        className="space-y-4 px-4 pb-4"
       >
         {/* Date */}
         <FormField
@@ -249,7 +245,7 @@ export const TransactionForm = ({
             className="w-full"
             variant="outline"
           >
-            <Trash className="size-4 mr-2" />
+            <Trash />
             Delete transaction
           </Button>
         )}

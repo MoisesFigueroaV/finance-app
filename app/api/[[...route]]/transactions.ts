@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { parse, startOfDay, endOfDay } from "date-fns";
 import { createId } from "@paralleldrive/cuid2";
 import { zValidator } from "@hono/zod-validator";
-import { clerkMiddleware, getAuth } from "@clerk/hono";
+import { getAuth } from "@clerk/hono";
 import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 
 import { db } from "@/db/drizzle";
@@ -22,7 +22,6 @@ const app = new Hono()
       to: z.string().optional(),
       accountId: z.string().optional(),
     })),
-    clerkMiddleware(),
     async (c) => {
       const auth = getAuth(c);
       const { from, to, accountId } = c.req.valid("query");
@@ -72,7 +71,6 @@ const app = new Hono()
     zValidator("param", z.object({
       id: z.string().optional(),
     })),
-    clerkMiddleware(),
     async (c) => {
       const auth = getAuth(c);
       const { id } = c.req.valid("param");
@@ -113,7 +111,6 @@ const app = new Hono()
   )
   .post(
     "/",
-    clerkMiddleware(),
     zValidator("json", insertTransactionSchema.omit({
       id: true,
     })),
@@ -134,7 +131,6 @@ const app = new Hono()
   })
   .post(
     "/bulk-create",
-    clerkMiddleware(),
     zValidator(
       "json",
       z.array(
@@ -166,7 +162,6 @@ const app = new Hono()
   )
   .post(
     "/bulk-delete",
-    clerkMiddleware(),
     zValidator(
       "json",
       z.object({
@@ -205,7 +200,6 @@ const app = new Hono()
   )
   .patch(
     "/:id",
-    clerkMiddleware(),
     zValidator(
       "param",
       z.object({
@@ -260,7 +254,6 @@ const app = new Hono()
   )
   .delete(
     "/:id",
-    clerkMiddleware(),
     zValidator(
       "param",
       z.object({
