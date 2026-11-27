@@ -18,6 +18,7 @@ import {
   type DataTableFeatures,
 } from "@/components/data-table-features";
 
+import { useI18n } from "@/providers/i18n-provider";
 import { useConfirm } from "@/app/hooks/use-confirm";
 import {
   Table,
@@ -47,11 +48,12 @@ export function DataTable<TData extends RowData>({
   filterPlaceholder,
   onDelete,
   disabled,
-  emptyMessage = "No results.",
+  emptyMessage,
 }: DataTableProps<TData>) {
+  const { t } = useI18n();
   const [ConfirmDialog, confirm] = useConfirm(
-    "Are you sure?",
-    "You are about to perform a bulk delete. This cannot be undone."
+    t("Are you sure?"),
+    t("You are about to perform a bulk delete. This cannot be undone.")
   );
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] =
@@ -97,7 +99,7 @@ export function DataTable<TData extends RowData>({
         <div className="relative w-full sm:max-w-xs">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder={filterPlaceholder ?? `Search ${filterKey}...`}
+            placeholder={filterPlaceholder ?? t("Search…")}
             value={(table.getColumn(filterKey)?.getFilterValue() as string) ?? ""}
             onChange={(event) =>
               table.getColumn(filterKey)?.setFilterValue(event.target.value)
@@ -113,7 +115,7 @@ export function DataTable<TData extends RowData>({
             className="h-9 sm:ml-auto"
           >
             <Trash2 />
-            Delete ({selectedRows.length})
+            {t("Delete ({count})", { count: selectedRows.length })}
           </Button>
         )}
       </div>
@@ -156,7 +158,7 @@ export function DataTable<TData extends RowData>({
                 >
                   <div className="flex flex-col items-center gap-2 text-muted-foreground">
                     <Inbox className="size-6" />
-                    <span className="text-sm">{emptyMessage}</span>
+                    <span className="text-sm">{emptyMessage ?? t("No results.")}</span>
                   </div>
                 </TableCell>
               </TableRow>
@@ -168,18 +170,23 @@ export function DataTable<TData extends RowData>({
       <div className="flex items-center justify-between gap-4 text-sm text-muted-foreground">
         <span>
           {selectedRows.length > 0
-            ? `${selectedRows.length} of ${table.getFilteredRowModel().rows.length} selected`
-            : `${table.getFilteredRowModel().rows.length} total`}
+            ? t("{selected} of {total} selected", {
+                selected: selectedRows.length,
+                total: table.getFilteredRowModel().rows.length,
+              })
+            : t("{total} total", { total: table.getFilteredRowModel().rows.length })}
         </span>
         <div className="flex items-center gap-2">
           <span className="hidden sm:inline">
-            Page {pagination.pageIndex + 1} of{" "}
-            {Math.max(table.getPageCount(), 1)}
+            {t("Page {page} of {pages}", {
+              page: pagination.pageIndex + 1,
+              pages: Math.max(table.getPageCount(), 1),
+            })}
           </span>
           <Button
             variant="outline"
             size="icon-sm"
-            aria-label="Previous page"
+            aria-label={t("Previous page")}
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
           >
@@ -188,7 +195,7 @@ export function DataTable<TData extends RowData>({
           <Button
             variant="outline"
             size="icon-sm"
-            aria-label="Next page"
+            aria-label={t("Next page")}
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
           >

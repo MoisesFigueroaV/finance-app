@@ -6,6 +6,7 @@ import { Tooltip } from "@base-ui/react/tooltip";
 
 import { useFormat } from "@/features/settings/hooks/use-format";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/providers/i18n-provider";
 
 type Props = {
   value: string;
@@ -27,6 +28,7 @@ export const AmountInput = ({
   positiveOnly,
 }: Props) => {
   const { symbol } = useFormat();
+  const { t } = useI18n();
   const parsedValue = parseFloat(value);
   const isIncome = parsedValue > 0;
   const isExpense = parsedValue < 0;
@@ -64,7 +66,7 @@ export const AmountInput = ({
               <button
                 type="button"
                 onClick={onReverseValue}
-                aria-label="Toggle income or expense"
+                aria-label={t("Toggle income or expense")}
                 className={cn(
                   "absolute left-1 top-1 flex size-7 items-center justify-center rounded-md bg-muted text-muted-foreground transition hover:bg-muted/80",
                   isIncome && "bg-success/15 text-success hover:bg-success/25",
@@ -80,7 +82,7 @@ export const AmountInput = ({
           <Tooltip.Portal>
             <Tooltip.Positioner side="bottom" sideOffset={4}>
               <Tooltip.Popup className="z-50 rounded-md bg-foreground px-2.5 py-1 text-xs text-background shadow-md">
-                [+] Income | [-] Expense
+                {t("[+] Income | [-] Expense")}
               </Tooltip.Popup>
             </Tooltip.Positioner>
           </Tooltip.Portal>
@@ -99,8 +101,8 @@ export const AmountInput = ({
       </div>
       {!hideHint && (isIncome || isExpense) && (
         <p className="mt-2 text-xs text-muted-foreground">
-          {isIncome && "This will count as income"}
-          {isExpense && "This will count as an expense"}
+          {isIncome && t("This will count as income")}
+          {isExpense && t("This will count as an expense")}
         </p>
       )}
     </div>

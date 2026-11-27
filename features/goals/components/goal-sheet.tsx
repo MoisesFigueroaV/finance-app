@@ -35,6 +35,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useI18n } from "@/providers/i18n-provider";
 
 const formSchema = z.object({
   name: z.string().min(1, "Add a name"),
@@ -57,7 +58,8 @@ const GoalForm = ({ id, defaultValues, onDone }: GoalFormProps) => {
   const createMutation = useCreateGoal();
   const editMutation = useEditGoal(id);
   const deleteMutation = useDeleteGoal(id);
-  const [ConfirmDialog, confirm] = useConfirm("Delete goal?", "This cannot be undone.");
+  const { t } = useI18n();
+  const [ConfirmDialog, confirm] = useConfirm(t("Delete goal?"), t("This cannot be undone."));
 
   const disabled = createMutation.isPending || editMutation.isPending || deleteMutation.isPending;
 
@@ -92,9 +94,9 @@ const GoalForm = ({ id, defaultValues, onDone }: GoalFormProps) => {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Name</FormLabel>
+                <FormLabel>{t("Name")}</FormLabel>
                 <FormControl>
-                  <Input {...field} disabled={disabled} placeholder="e.g. Emergency fund, Trip to Japan" />
+                  <Input {...field} disabled={disabled} placeholder={t("e.g. Emergency fund, Trip to Japan")} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -105,7 +107,7 @@ const GoalForm = ({ id, defaultValues, onDone }: GoalFormProps) => {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Target</FormLabel>
+                <FormLabel>{t("Target")}</FormLabel>
                 <FormControl>
                   <AmountInput {...field} positiveOnly disabled={disabled} placeholder="0.00" />
                 </FormControl>
@@ -118,7 +120,7 @@ const GoalForm = ({ id, defaultValues, onDone }: GoalFormProps) => {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Already saved</FormLabel>
+                <FormLabel>{t("Already saved")}</FormLabel>
                 <FormControl>
                   <AmountInput {...field} positiveOnly disabled={disabled} placeholder="0.00" />
                 </FormControl>
@@ -131,7 +133,7 @@ const GoalForm = ({ id, defaultValues, onDone }: GoalFormProps) => {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Target date</FormLabel>
+                <FormLabel>{t("Target date")}</FormLabel>
                 <FormControl>
                   <DatePicker
                     value={field.value ?? undefined}
@@ -139,13 +141,13 @@ const GoalForm = ({ id, defaultValues, onDone }: GoalFormProps) => {
                     disabled={disabled}
                   />
                 </FormControl>
-                <FormDescription>Optional. Used to calculate how much to save per month.</FormDescription>
+                <FormDescription>{t("Optional. Used to calculate how much to save per month.")}</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
           <Button type="submit" className="w-full" disabled={disabled}>
-            {id ? "Save changes" : "Create goal"}
+            {id ? t("Save changes") : t("Create goal")}
           </Button>
           {!!id && (
             <Button
@@ -158,7 +160,7 @@ const GoalForm = ({ id, defaultValues, onDone }: GoalFormProps) => {
               }}
             >
               <Trash />
-              Delete goal
+              {t("Delete goal")}
             </Button>
           )}
         </form>
@@ -169,6 +171,7 @@ const GoalForm = ({ id, defaultValues, onDone }: GoalFormProps) => {
 
 export const GoalSheet = () => {
   const { isOpen, onClose, id } = useGoalSheet();
+  const { t } = useI18n();
   const { data: goals } = useGetGoals();
   const goal = id ? goals?.find((g) => g.id === id) : undefined;
 
@@ -185,8 +188,8 @@ export const GoalSheet = () => {
     <Sheet open={isOpen} onOpenChange={onClose}>
       <SheetContent className="overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>{id ? "Edit goal" : "New savings goal"}</SheetTitle>
-          <SheetDescription>Set a target and track your progress.</SheetDescription>
+          <SheetTitle>{id ? t("Edit goal") : t("New savings goal")}</SheetTitle>
+          <SheetDescription>{t("Set a target and track your progress.")}</SheetDescription>
         </SheetHeader>
         {isOpen && (
           <GoalForm key={id ?? "new"} id={id} defaultValues={defaultValues} onDone={onClose} />

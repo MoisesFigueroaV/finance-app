@@ -9,6 +9,7 @@ import { convertAmountToMiliunits } from "@/lib/utils";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/providers/i18n-provider";
 import { AmountInput } from "@/components/amount-input";
 import {
   Select,
@@ -61,6 +62,8 @@ export const AccountForm = ({
   onDelete,
   disabled,
 }: Props) => {
+  const { t } = useI18n();
+  const typeItems = TYPE_ITEMS.map((item) => ({ ...item, label: t(item.label) }));
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: defaultValues || {
@@ -91,11 +94,11 @@ export const AccountForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Name</FormLabel>
+              <FormLabel>{t("Name")}</FormLabel>
               <FormControl>
                 <Input
                   disabled={disabled}
-                  placeholder="e.g. Checking, Visa, Wallet"
+                  placeholder={t("e.g. Checking, Visa, Wallet")}
                   {...field}
                 />
               </FormControl>
@@ -109,9 +112,9 @@ export const AccountForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Type</FormLabel>
+              <FormLabel>{t("Type")}</FormLabel>
               <Select
-                items={TYPE_ITEMS}
+                items={typeItems}
                 value={field.value}
                 onValueChange={(value) => value && field.onChange(value)}
                 disabled={disabled}
@@ -122,7 +125,7 @@ export const AccountForm = ({
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {TYPE_ITEMS.map((item) => {
+                  {typeItems.map((item) => {
                     const Icon = ACCOUNT_TYPE_META[item.value].icon;
                     return (
                       <SelectItem key={item.value} value={item.value}>
@@ -143,7 +146,7 @@ export const AccountForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Initial balance</FormLabel>
+              <FormLabel>{t("Initial balance")}</FormLabel>
               <FormControl>
                 <AmountInput
                   {...field}
@@ -153,7 +156,7 @@ export const AccountForm = ({
                 />
               </FormControl>
               <FormDescription>
-                What the account held before your first transaction here. Use negative values for debt.
+                {t("What the account held before your first transaction here. Use negative values for debt.")}
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -161,7 +164,7 @@ export const AccountForm = ({
         />
 
         <Button className="w-full" disabled={disabled} type="submit">
-          {id ? "Save changes" : "Create account"}
+          {id ? t("Save changes") : t("Create account")}
         </Button>
 
         {!!id && (
@@ -173,7 +176,7 @@ export const AccountForm = ({
             variant="outline"
           >
             <Trash />
-            Delete account
+            {t("Delete account")}
           </Button>
         )}
       </form>

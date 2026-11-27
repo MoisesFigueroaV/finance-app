@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarDays } from "lucide-react";
+import { useI18n } from "@/providers/i18n-provider";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import {
@@ -18,10 +19,11 @@ export const YearFilter = () => {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  const { t } = useI18n();
 
   const currentYear = new Date().getFullYear();
   const items = [
-    { value: "all", label: "All years" },
+    { value: "all", label: t("All years") },
     ...Array.from({ length: YEARS_BACK + 1 }, (_, i) => {
       const year = String(currentYear - i);
       return { value: year, label: year };
@@ -56,7 +58,7 @@ export const YearFilter = () => {
 
   return (
     <Select items={items} value={selected} onValueChange={onChange}>
-      <SelectTrigger className="h-9 w-full bg-card sm:w-auto sm:min-w-36" aria-label="Filter by year">
+      <SelectTrigger className="h-9 w-full bg-card sm:w-auto sm:min-w-36" aria-label={t("Filter by year")}>
         <CalendarDays className="text-muted-foreground" />
         <SelectValue />
       </SelectTrigger>

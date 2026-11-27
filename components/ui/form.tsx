@@ -12,6 +12,7 @@ import {
 } from "react-hook-form"
 
 import { cn } from "@/lib/utils"
+import { useI18n } from "@/providers/i18n-provider"
 import { Label } from "@/components/ui/label"
 
 const Form = FormProvider
@@ -141,7 +142,8 @@ const FormMessage = React.forwardRef<
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, children, ...props }, ref) => {
   const { error, formMessageId } = useFormField()
-  const body = error ? String(error?.message) : children
+  const { td } = useI18n()
+  const body = error ? td(String(error?.message)) : children
 
   if (!body) {
     return null

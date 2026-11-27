@@ -16,6 +16,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useI18n } from "@/providers/i18n-provider";
 
 type FormValues = {
   name: string;
@@ -23,10 +24,11 @@ type FormValues = {
 
 export const EditCategoriesSheet = () => {
   const { isOpen, onClose, id } = useOpenCategories();
+  const { t } = useI18n();
 
   const [ConfirmDialog, confirm] = useConfirm(
-    "Are you sure?",
-    "You are about to delete this category."
+    t("Are you sure?"),
+    t("You are about to delete this category.")
   );
 
   const categoryQuery = useGetCategory(id);
@@ -66,9 +68,9 @@ export const EditCategoriesSheet = () => {
       <Sheet open={isOpen} onOpenChange={onClose}>
         <SheetContent className="overflow-y-auto">
           <SheetHeader>
-            <SheetTitle>Edit Category</SheetTitle>
+            <SheetTitle>{t("Edit category")}</SheetTitle>
             <SheetDescription>
-              Edit an existing category to organize your transactions.
+              {t("Edit an existing category to organize your transactions.")}
             </SheetDescription>
           </SheetHeader>
 

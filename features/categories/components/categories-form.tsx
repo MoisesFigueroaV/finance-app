@@ -14,6 +14,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { useI18n } from "@/providers/i18n-provider";
 
 const formSchema = insertCategorySchema.pick({
   name: true,
@@ -36,6 +37,7 @@ export const CategoriesForm = ({
   onDelete,
   disabled,
 }: Props) => {
+  const { t } = useI18n();
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: defaultValues || {
@@ -62,11 +64,11 @@ export const CategoriesForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Name</FormLabel>
+              <FormLabel>{t("Name")}</FormLabel>
               <FormControl>
                 <Input
                   disabled={disabled}
-                  placeholder="e.g. Food, Travel, Rent"
+                  placeholder={t("e.g. Food, Travel, Rent")}
                   {...field}
                 />
               </FormControl>
@@ -76,7 +78,7 @@ export const CategoriesForm = ({
         />
 
         <Button className="w-full" disabled={disabled} type="submit">
-          {id ? "Save changes" : "Create category"}
+          {id ? t("Save changes") : t("Create category")}
         </Button>
 
         {!!id && (
@@ -88,7 +90,7 @@ export const CategoriesForm = ({
             variant="outline"
           >
             <Trash />
-            Delete category
+            {t("Delete category")}
           </Button>
         )}
       </form>

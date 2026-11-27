@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { tt } from "@/lib/i18n/client";
 import { InferRequestType, InferResponseType } from "hono";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -20,14 +21,14 @@ export const useCreateTransaction = () => {
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Transaction created");
+      toast.success(tt("Transaction created"));
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       queryClient.invalidateQueries({ queryKey: ["summary"] });
       queryClient.invalidateQueries({ queryKey: ["accounts"] });
       queryClient.invalidateQueries({ queryKey: ["budgets"] });
     },
     onError: () => {
-      toast.error("Failed to create transaction");
+      toast.error(tt("Failed to create transaction"));
     },
   });
 

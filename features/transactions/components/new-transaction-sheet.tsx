@@ -17,11 +17,13 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useI18n } from "@/providers/i18n-provider";
 
 type FormValues = ApiFormValues;
 
 export const NewTransactionSheet = () => {
   const { isOpen, onClose } = useNewTransaction();
+  const { t } = useI18n();
 
   const createMutation = useCreateTransaction();
 
@@ -67,10 +69,10 @@ export const NewTransactionSheet = () => {
       <SheetContent className="overflow-y-auto">
         <SheetHeader>
           <SheetTitle>
-            New Transaction
+            {t("New transaction")}
           </SheetTitle>
           <SheetDescription>
-            Add a new transaction
+            {t("Add a new transaction")}
           </SheetDescription>
         </SheetHeader>
         {isLoading

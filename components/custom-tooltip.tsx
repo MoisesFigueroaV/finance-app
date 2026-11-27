@@ -1,6 +1,7 @@
 import type { TooltipProps } from "recharts";
 
 import { useFormat } from "@/features/settings/hooks/use-format";
+import { useI18n } from "@/providers/i18n-provider";
 import { Separator } from "@/components/ui/separator";
 
 interface ChartDatum {
@@ -18,6 +19,7 @@ type CustomTooltipProps = TooltipProps<number, string> & {
 
 export const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
   const { money, date } = useFormat();
+  const { t } = useI18n();
 
   if (!active || !payload || payload.length < 2) return null;
 
@@ -37,7 +39,7 @@ export const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
         <div className="flex items-center justify-between gap-x-4">
           <div className="flex items-center gap-x-2">
             <div className="size-1.5 bg-chart-1 rounded-full" />
-            <p className="text-sm text-muted-foreground">Income</p>
+            <p className="text-sm text-muted-foreground">{t("Income")}</p>
           </div>
           <p className="text-sm text-right font-medium tabular-nums">
             {money(income)}
@@ -46,7 +48,7 @@ export const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
         <div className="flex items-center justify-between gap-x-4">
           <div className="flex items-center gap-x-2">
             <div className="size-1.5 bg-chart-3 rounded-full" />
-            <p className="text-sm text-muted-foreground">Expenses</p>
+            <p className="text-sm text-muted-foreground">{t("Expenses")}</p>
           </div>
           <p className="text-sm text-right font-medium tabular-nums">
             {money(expenses * -1)}

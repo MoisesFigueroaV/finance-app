@@ -5,7 +5,8 @@ import { InferResponseType } from "hono";
 
 import { client } from "@/lib/hono";
 import { type DataTableFeatures } from "@/components/data-table-features";
-import { Checkbox } from "@/components/ui/checkbox";
+import { T } from "@/providers/i18n-provider";
+import { LabeledCheckbox } from "@/components/labeled-checkbox";
 import { Actions } from "@/features/categories/components/actions";
 
 export type ResponseType = InferResponseType<typeof client.api.categories.$get, 200>["data"][number];
@@ -14,20 +15,20 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType, unknown>[] = [
   {
     id: "select",
     header: ({ table }) => (
-      <Checkbox
+      <LabeledCheckbox
+        labelKey="Select all"
         checked={table.getIsAllPageRowsSelected()}
         indeterminate={
           table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()
         }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all categories"
       />
     ),
     cell: ({ row }) => (
-      <Checkbox
+      <LabeledCheckbox
+        labelKey="Select row"
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select categories"
       />
     ),
     enableSorting: false,
@@ -35,7 +36,7 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType, unknown>[] = [
   },
   {
     accessorKey: "name",
-    header: "Name",
+    header: () => <T k="Name" />,
     filterFn: "includesString",
   },
   {

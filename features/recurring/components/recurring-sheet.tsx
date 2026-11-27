@@ -25,13 +25,15 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useI18n } from "@/providers/i18n-provider";
 
 export const RecurringSheet = () => {
   const { isOpen, onClose, id } = useRecurringSheet();
+  const { t } = useI18n();
 
   const [ConfirmDialog, confirm] = useConfirm(
-    "Delete recurring transaction?",
-    "Transactions already created are kept.",
+    t("Delete recurring transaction?"),
+    t("Transactions already created are kept."),
   );
 
   const recurringQuery = useGetRecurring(id);
@@ -91,9 +93,9 @@ export const RecurringSheet = () => {
       <Sheet open={isOpen} onOpenChange={onClose}>
         <SheetContent className="overflow-y-auto">
           <SheetHeader>
-            <SheetTitle>{id ? "Edit recurring transaction" : "New recurring transaction"}</SheetTitle>
+            <SheetTitle>{id ? t("Edit recurring transaction") : t("New recurring transaction")}</SheetTitle>
             <SheetDescription>
-              Subscriptions, rent, salary or anything that repeats.
+              {t("Subscriptions, rent, salary or anything that repeats.")}
             </SheetDescription>
           </SheetHeader>
           {isLoading ? (

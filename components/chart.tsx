@@ -1,6 +1,8 @@
 import { useState } from "react";
+import type { MessageKey } from "@/lib/i18n";
 import { AreaChart, BarChart3, FileSearch, LineChart, Loader2 } from "lucide-react";
 
+import { useI18n } from "@/providers/i18n-provider";
 import { usePaywall } from "@/features/subscriptions/hooks/use-paywall";
 
 import {
@@ -21,7 +23,7 @@ import { BarVariant } from "@/components/bar-variant";
 import { LineVariant } from "@/components/line-variant";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const CHART_TYPES = [
+const CHART_TYPES: { value: string; label: MessageKey }[] = [
   { value: "area", label: "Area chart" },
   { value: "line", label: "Line chart" },
   { value: "bar", label: "Bar chart" },
@@ -38,6 +40,8 @@ type Props = {
 export const Chart = ({ data = [] }: Props) => {
   const [chartType, setChartType] = useState("area");
   const { shouldBlock, triggerPaywall } = usePaywall();
+  const { t } = useI18n();
+  const chartTypes = CHART_TYPES.map((item) => ({ ...item, label: t(item.label) }));
 
   const onTypeChange = (type: string) => {
     if (type !== "area" && shouldBlock) {
@@ -52,10 +56,10 @@ export const Chart = ({ data = [] }: Props) => {
     <Card className="h-full">
       <CardHeader className="flex flex-row items-center justify-between gap-4">
         <CardTitle className="text-base font-semibold line-clamp-1">
-          Transactions
+          {t("Transactions")}
         </CardTitle>
         <Select
-          items={CHART_TYPES}
+          items={chartTypes}
           value={chartType}
           onValueChange={(value) => {
             if (!value) return;
@@ -63,14 +67,14 @@ export const Chart = ({ data = [] }: Props) => {
           }}
         >
           <SelectTrigger size="sm" className="w-auto">
-            <SelectValue placeholder="Chart type" />
+            <SelectValue placeholder={t("Chart type")} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="area">
               <div className="flex items-center">
                 <AreaChart className="size-4 mr-2 shrink-0" />
                 <p className="line-clamp-1">
-                  Area chart
+                  {t("Area chart")}
                 </p>
               </div>
             </SelectItem>
@@ -78,7 +82,7 @@ export const Chart = ({ data = [] }: Props) => {
               <div className="flex items-center">
                 <LineChart className="size-4 mr-2 shrink-0" />
                 <p className="line-clamp-1">
-                  Line chart
+                  {t("Line chart")}
                 </p>
               </div>
             </SelectItem>
@@ -86,7 +90,7 @@ export const Chart = ({ data = [] }: Props) => {
               <div className="flex items-center">
                 <BarChart3 className="size-4 mr-2 shrink-0" />
                 <p className="line-clamp-1">
-                  Bar chart
+                  {t("Bar chart")}
                 </p>
               </div>
             </SelectItem>
@@ -100,8 +104,8 @@ export const Chart = ({ data = [] }: Props) => {
               <FileSearch className="size-5 text-muted-foreground" />
             </span>
             <div className="space-y-1">
-              <p className="text-sm font-medium">No data for this period</p>
-              <p className="text-sm text-muted-foreground">Try another date range or add transactions.</p>
+              <p className="text-sm font-medium">{t("No data for this period")}</p>
+              <p className="text-sm text-muted-foreground">{t("Try another date range or add transactions.")}</p>
             </div>
           </div>
         ) : (

@@ -1,4 +1,4 @@
-# Finance
+# My Finance
 
 Personal finance app built with Next.js 16, Hono, Drizzle (Neon Postgres) and Clerk.
 
@@ -10,7 +10,9 @@ Personal finance app built with Next.js 16, Hono, Drizzle (Neon Postgres) and Cl
 - **Categories** and **monthly budgets** per category, with a warning at 80% and when exceeded.
 - **Recurring transactions** (weekly / monthly / yearly), generated automatically when you open the app.
 - **Savings goals** with progress and the monthly amount needed to reach them on time.
-- **Settings**: currency, regional format, light/dark theme.
+- **Settings**: language (Español / English), currency, regional format, light/dark theme.
+- **Languages**: Spanish and English. The first visit uses the browser language; the choice is saved in a cookie. Translations live in `lib/i18n/es.ts` (key = English text).
+- **Branding**: winged-wallet logo, app icons and a share image (`app/icon.svg`, `app/apple-icon.tsx`, `app/opengraph-image.tsx`). Set `NEXT_PUBLIC_APP_URL` to your real domain so link previews point to it.
 - **Paid plan** (optional, off by default): set `NEXT_PUBLIC_BILLING_ENABLED=true` and the Lemon Squeezy keys to show the Pro plan and the chart paywall.
 - **Command palette**: `⌘K` / `Ctrl+K` or `/` to search pages, accounts, categories and transactions; `N` creates a transaction.
 

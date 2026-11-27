@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { tt } from "@/lib/i18n/client";
 import { InferRequestType, InferResponseType } from "hono";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -27,19 +28,19 @@ export const useBulkCreateTransactions = () => {
     onSuccess: (result) => {
       const created = result.data.length;
       const details = [
-        result.skipped > 0 && `${result.skipped} duplicate${result.skipped === 1 ? "" : "s"} skipped`,
-        result.categorized > 0 && `${result.categorized} auto-categorized`,
+        result.skipped > 0 &&
+          tt(result.skipped === 1 ? "1 duplicate skipped" : "{count} duplicates skipped", { count: result.skipped }),
+        result.categorized > 0 && tt("{count} auto-categorized", { count: result.categorized }),
       ].filter(Boolean);
-      toast.success(
-        `${created} transaction${created === 1 ? "" : "s"} imported${details.length ? ` · ${details.join(" · ")}` : ""}`,
-      );
+      const summary = tt(created === 1 ? "1 transaction imported" : "{count} transactions imported", { count: created });
+      toast.success(details.length ? `${summary} · ${details.join(" · ")}` : summary);
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       queryClient.invalidateQueries({ queryKey: ["summary"] });
       queryClient.invalidateQueries({ queryKey: ["accounts"] });
       queryClient.invalidateQueries({ queryKey: ["budgets"] });
     },
     onError: () => {
-      toast.error("Failed to create transactions");
+      toast.error(tt("Failed to create transactions"));
     },
   });
 

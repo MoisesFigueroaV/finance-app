@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { tt } from "@/lib/i18n/client";
 import { InferRequestType, InferResponseType } from "hono";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -25,12 +26,12 @@ export const useCreateCategories = () => {
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Categories created")
+      toast.success(tt("Categories created"))
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       queryClient.invalidateQueries({ queryKey: ["budgets"] });
     },
     onError: () => {
-      toast.error("Failed to create categories")
+      toast.error(tt("Failed to create categories"))
     },
   });
 

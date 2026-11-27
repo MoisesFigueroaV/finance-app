@@ -5,6 +5,7 @@ import { Edit, MoreHorizontal, Trash } from "lucide-react";
 import { useOpenTransaction } from "@/features/transactions/hooks/use-open-transaction";
 import { useDeleteTransaction } from "@/features/transactions/api/use-delete-transaction";
 
+import { useI18n } from "@/providers/i18n-provider";
 import { useConfirm } from "@/app/hooks/use-confirm";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,9 +20,10 @@ type Props = {
 };
 
 export const Actions = ({ id }: Props): React.ReactNode => {
+  const { t } = useI18n();
   const [ConfirmDialog, confirm] = useConfirm(
-    "Are you sure?",
-    "You are about to delete this transaction."
+    t("Are you sure?"),
+    t("You are about to delete this transaction.")
   );
 
   const deleteMutation = useDeleteTransaction(id);
@@ -45,7 +47,7 @@ export const Actions = ({ id }: Props): React.ReactNode => {
             <Button
               variant="ghost"
               className="size-8 p-0"
-              aria-label="Open transaction actions"
+              aria-label={t("Open transaction actions")}
             />
           }
         >
@@ -58,7 +60,7 @@ export const Actions = ({ id }: Props): React.ReactNode => {
             onClick={() => onOpen(id)}
           >
             <Edit className="size-4 mr-2" />
-            Edit
+            {t("Edit")}
           </DropdownMenuItem>
 
           <DropdownMenuItem
@@ -66,7 +68,7 @@ export const Actions = ({ id }: Props): React.ReactNode => {
             onClick={handleDelete}
           >
             <Trash className="size-4 mr-2" />
-            Delete
+            {t("Delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

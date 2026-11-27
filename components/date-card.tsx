@@ -4,6 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 import { useFormat } from "@/features/settings/hooks/use-format";
+import { useI18n } from "@/providers/i18n-provider";
 import { CountUp } from "@/components/count-up";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
@@ -47,6 +48,7 @@ export const DataCard = ({
   hideTrend = false,
 }: DataCardProps) => {
   const { money, percent } = useFormat();
+  const { t } = useI18n();
   const isUp = percentageChange > 0;
   const isGood = invertTrend ? percentageChange < 0 : percentageChange > 0;
   const TrendIcon = isUp ? ArrowUpRight : ArrowDownRight;
@@ -76,7 +78,7 @@ export const DataCard = ({
           />
         </p>
         {hideTrend ? (
-          <p className="text-sm text-muted-foreground">Initial balances + all transactions</p>
+          <p className="text-sm text-muted-foreground">{t("Initial balances + all transactions")}</p>
         ) : (
           <div className="flex items-center gap-2 text-sm">
             <span
@@ -90,7 +92,7 @@ export const DataCard = ({
               {percentageChange !== 0 && <TrendIcon className="size-3.5" />}
               {percent(percentageChange, true)}
             </span>
-            <span className="text-muted-foreground">vs. last period</span>
+            <span className="text-muted-foreground">{t("vs. last period")}</span>
           </div>
         )}
       </CardContent>

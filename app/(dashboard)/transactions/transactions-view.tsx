@@ -10,6 +10,7 @@ import { useBulkDeleteTransactions } from "@/features/transactions/api/use-bulk-
 import { useBulkCreateTransactions } from "@/features/transactions/api/use-bulk-create-transactions";
 import { useSelectAccount } from "@/features/accounts/hooks/use-select-account";
 
+import { useI18n } from "@/providers/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
@@ -44,6 +45,7 @@ type ImportTransaction = {
 
 export const TransactionsView = () => {
   const [AccountDialog, confirm] = useSelectAccount();
+  const { t } = useI18n();
 
   const [variant, setVariant] = useState<VARIANTS>(VARIANTS.LIST);
 
@@ -75,7 +77,7 @@ export const TransactionsView = () => {
     const accountId = await confirm();
 
     if (!accountId) {
-      toast.error("Please select an account to continue.");
+      toast.error(t("Please select an account to continue."));
       return;
     }
 
@@ -114,14 +116,14 @@ export const TransactionsView = () => {
     <PrintReport data={transactions} />
     <div className="space-y-6 print:hidden">
       <PageHeader
-        title="Transactions"
-        description="Every income and expense across your accounts."
+        title={t("Transactions")}
+        description={t("Every income and expense across your accounts.")}
       >
         <ExportMenu data={transactions} disabled={transactionsQuery.isLoading} />
         <UploadButton onUpload={onUpload} />
         <Button onClick={newTransaction.onOpen} className="h-9">
           <Plus />
-          New transaction
+          {t("New transaction")}
         </Button>
       </PageHeader>
 
@@ -135,8 +137,8 @@ export const TransactionsView = () => {
           </div>
           <DataTable
             filterKey="payee"
-            filterPlaceholder="Search payee..."
-            emptyMessage="No transactions found for these filters."
+            filterPlaceholder={t("Search payee…")}
+            emptyMessage={t("No transactions found for these filters.")}
             columns={columns}
             data={transactions}
             onDelete={(rows) => {

@@ -1,4 +1,5 @@
 import { Upload } from "lucide-react";
+import { useI18n } from "@/providers/i18n-provider";
 import { useCSVReader } from "react-papaparse";
 
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ type RenderProps = {
 
 export const UploadButton = ({ onUpload }: Props) => {
   const { CSVReader } = useCSVReader();
+  const { t } = useI18n();
 
   return (
     <CSVReader onUploadAccepted={onUpload}>
@@ -30,7 +32,7 @@ export const UploadButton = ({ onUpload }: Props) => {
           {...getRootProps()}
         >
           <Upload />
-          Import CSV
+          {t("Import CSV")}
         </Button>
       )}
     </CSVReader>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormat } from "@/features/settings/hooks/use-format";
+import { useI18n } from "@/providers/i18n-provider";
 
 import { CalendarIcon } from "lucide-react";
 
@@ -26,7 +27,8 @@ export const DatePicker = ({
   onChange,
   disabled,
 }: Props) => {
-  const { date } = useFormat();
+  const { date, dateLocale } = useFormat();
+  const { t } = useI18n();
 
   return (
     <Popover>
@@ -46,7 +48,7 @@ export const DatePicker = ({
             {value ? (
               date(value, "PPP")
             ) : (
-              <span>Pick a date</span>
+              <span>{t("Pick a date")}</span>
             )}
           </Button>
         }
@@ -59,6 +61,7 @@ export const DatePicker = ({
       >
         <Calendar
           mode="single"
+          locale={dateLocale}
           selected={value}
           onSelect={onChange}
           disabled={disabled}

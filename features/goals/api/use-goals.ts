@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { tt } from "@/lib/i18n/client";
 import { InferRequestType } from "hono";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -39,10 +40,10 @@ export const useCreateGoal = () => {
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Goal created");
+      toast.success(tt("Goal created"));
       invalidate();
     },
-    onError: () => toast.error("Failed to create goal"),
+    onError: () => toast.error(tt("Failed to create goal")),
   });
 };
 
@@ -55,10 +56,10 @@ export const useEditGoal = (id?: string) => {
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Goal updated");
+      toast.success(tt("Goal updated"));
       invalidate();
     },
-    onError: () => toast.error("Failed to update goal"),
+    onError: () => toast.error(tt("Failed to update goal")),
   });
 };
 
@@ -71,10 +72,10 @@ export const useDeleteGoal = (id?: string) => {
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Goal deleted");
+      toast.success(tt("Goal deleted"));
       invalidate();
     },
-    onError: () => toast.error("Failed to delete goal"),
+    onError: () => toast.error(tt("Failed to delete goal")),
   });
 };
 
@@ -90,9 +91,9 @@ export const useContributeGoal = () => {
       return await response.json();
     },
     onSuccess: (_data, { amount }) => {
-      toast.success(amount >= 0 ? "Contribution added" : "Withdrawal recorded");
+      toast.success(amount >= 0 ? tt("Contribution added") : tt("Withdrawal recorded"));
       invalidate();
     },
-    onError: () => toast.error("Failed to update goal"),
+    onError: () => toast.error(tt("Failed to update goal")),
   });
 };

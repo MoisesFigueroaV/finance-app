@@ -4,6 +4,7 @@ import { Download, FileSpreadsheet, FileText } from "lucide-react";
 
 import { useFormat } from "@/features/settings/hooks/use-format";
 import { downloadFile, toCsv } from "@/lib/csv";
+import { useI18n } from "@/providers/i18n-provider";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,10 +23,11 @@ type Props = {
 
 export const ExportMenu = ({ data, disabled }: Props) => {
   const { currency } = useFormat();
+  const { t } = useI18n();
 
   const exportCsv = () => {
     const csv = toCsv(
-      ["Date", "Payee", "Category", "Account", `Amount (${currency})`, "Notes"],
+      [t("Date"), t("Payee"), t("Category"), t("Account"), `${t("Amount")} (${currency})`, t("Notes")],
       data.map((t) => [
         new Date(t.date).toISOString().slice(0, 10),
         t.payee,
@@ -35,7 +37,7 @@ export const ExportMenu = ({ data, disabled }: Props) => {
         t.notes ?? "",
       ]),
     );
-    downloadFile(csv, `transactions-${new Date().toISOString().slice(0, 10)}.csv`);
+    downloadFile(csv, `${t("transactions")}-${new Date().toISOString().slice(0, 10)}.csv`);
   };
 
   return (
@@ -44,16 +46,16 @@ export const ExportMenu = ({ data, disabled }: Props) => {
         render={<Button variant="outline" className="h-9" disabled={disabled || data.length === 0} />}
       >
         <Download />
-        Export
+        {t("Export")}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={exportCsv}>
           <FileSpreadsheet />
-          CSV (spreadsheet)
+          {t("CSV (spreadsheet)")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => window.print()}>
           <FileText />
-          PDF (print report)
+          {t("PDF (print report)")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

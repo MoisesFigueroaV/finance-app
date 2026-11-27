@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { InferRequestType, InferResponseType } from "hono";
 import { toast } from "sonner";
+import { tt } from "@/lib/i18n/client";
 
 import { client } from "@/lib/hono";
 
@@ -24,7 +25,7 @@ export const useEditAccount = (id?: string) => {
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Account updated");
+      toast.success(tt("Account updated"));
       // Revalida las consultas de la cuenta individual y la lista general
       queryClient.invalidateQueries({ queryKey: ["account", { id }] });
       queryClient.invalidateQueries({ queryKey: ["accounts"] });
@@ -32,7 +33,7 @@ export const useEditAccount = (id?: string) => {
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
     },
     onError: () => {
-      toast.error("Failed to edit account");
+      toast.error(tt("Failed to edit account"));
     },
   });
 

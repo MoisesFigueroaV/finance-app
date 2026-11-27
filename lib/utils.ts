@@ -1,6 +1,6 @@
 import { twMerge } from "tailwind-merge";
 import { type ClassValue, clsx } from "clsx";
-import { eachDayOfInterval, format, isSameDay, subDays } from "date-fns";
+import { eachDayOfInterval, format, isSameDay, subDays, type Locale } from "date-fns";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -95,19 +95,20 @@ type Period = {
   to: string | Date | undefined;
 };
 
-export function formatDateRange (period?: Period) {
+export function formatDateRange (period?: Period, locale?: Locale) {
+  const options = { locale };
   const defaultTo = new Date();
   const defaultFrom = subDays(defaultTo, 30);
 
   if (!period?.from) {
-    return `${format(defaultFrom, "LLL dd")} - ${format(defaultTo, "LLL dd, y")}`;
+    return `${format(defaultFrom, "LLL dd", options)} - ${format(defaultTo, "LLL dd, y", options)}`;
   }
 
   if (period.to) {
-    return `${format(period.from, "LLL dd")} - ${format(period.to, "LLL dd, y")}`;
+    return `${format(period.from, "LLL dd", options)} - ${format(period.to, "LLL dd, y", options)}`;
   }
 
-  return format(period.from, "LLL dd, y");
+  return format(period.from, "LLL dd, y", options);
 };
 
 export function formatPercentage(

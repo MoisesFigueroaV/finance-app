@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { InferResponseType } from "hono";
 import { toast } from "sonner";
+import { tt } from "@/lib/i18n/client";
 
 import { client } from "@/lib/hono";
 
@@ -24,14 +25,14 @@ export const useDeleteCategories = (id?: string) => {
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Category deleted");
+      toast.success(tt("Category deleted"));
       queryClient.invalidateQueries({ queryKey: ["category", { id }] });
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       queryClient.invalidateQueries({ queryKey: ["budgets"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
     },
     onError: () => {
-      toast.error("Failed to delete category");
+      toast.error(tt("Failed to delete category"));
     },
   });
 

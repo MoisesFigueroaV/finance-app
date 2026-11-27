@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { useClerk, useUser } from "@clerk/nextjs";
-import { Laptop, Moon, Sun, type LucideIcon } from "lucide-react";
+import { Languages, Laptop, Moon, Sun, type LucideIcon } from "lucide-react";
 
 import { useGetSubscription } from "@/features/subscriptions/api/use-get-subscription";
 import { SubscriptionCheckout } from "@/features/subscriptions/components/subscription-checkout";
@@ -13,6 +13,8 @@ import { useFormat } from "@/features/settings/hooks/use-format";
 
 import { BILLING_ENABLED } from "@/lib/billing";
 import { CURRENCIES, LOCALES } from "@/lib/preferences";
+import { LANGUAGES, isLanguage, type MessageKey } from "@/lib/i18n";
+import { useI18n } from "@/providers/i18n-provider";
 import {
   Select,
   SelectContent,
@@ -33,7 +35,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-const THEMES: { value: string; label: string; icon: LucideIcon }[] = [
+const THEMES: { value: string; label: MessageKey; icon: LucideIcon }[] = [
   { value: "light", label: "Light", icon: Sun },
   { value: "dark", label: "Dark", icon: Moon },
   { value: "system", label: "System", icon: Laptop },
@@ -47,35 +49,42 @@ const useIsClient = () =>
     () => false
   );
 
-const CURRENCY_ITEMS = CURRENCIES.map((c) => ({ value: c.code, label: `${c.code} · ${c.label}` }));
 const LOCALE_ITEMS = LOCALES.map((l) => ({ value: l.code, label: l.label }));
 
 const RegionalCard = () => {
   const { data: settings, isLoading } = useGetSettings();
   const update = useUpdateSettings();
   const { money, date } = useFormat();
+  const { t, lang, setLanguage } = useI18n();
+
+  // Nombre de cada moneda en el idioma de la interfaz
+  const currencyNames = new Intl.DisplayNames([lang], { type: "currency" });
+  const currencyItems = CURRENCIES.map((c) => ({
+    value: c.code,
+    label: `${c.code} · ${currencyNames.of(c.code) ?? c.label}`,
+  }));
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Currency & region</CardTitle>
+        <CardTitle>{t("Language & region")}</CardTitle>
         <CardDescription>
-          How amounts and dates are displayed across the app.
+          {t("How the app talks to you and how amounts and dates are displayed.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="divide-y">
-        <SettingRow title="Currency" description="Used for every amount you see and enter.">
+        <SettingRow title={t("Language")} description={t("Language of menus, buttons and messages.")}>
           <Select
-            items={CURRENCY_ITEMS}
-            value={settings?.currency ?? null}
-            onValueChange={(currency) => currency && update.mutate({ currency })}
-            disabled={isLoading || update.isPending}
+            items={LANGUAGES}
+            value={lang}
+            onValueChange={(value) => isLanguage(value) && setLanguage(value)}
           >
-            <SelectTrigger className="w-full sm:w-64" aria-label="Currency">
-              <SelectValue placeholder="Currency" />
+            <SelectTrigger className="w-full sm:w-64" aria-label={t("Language")}>
+              <Languages className="text-muted-foreground" />
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {CURRENCY_ITEMS.map((item) => (
+              {LANGUAGES.map((item) => (
                 <SelectItem key={item.value} value={item.value}>
                   {item.label}
                 </SelectItem>
@@ -83,15 +92,34 @@ const RegionalCard = () => {
             </SelectContent>
           </Select>
         </SettingRow>
-        <SettingRow title="Regional format" description="Number separators, date format and month names.">
+        <SettingRow title={t("Currency")} description={t("Used for every amount you see and enter.")}>
+          <Select
+            items={currencyItems}
+            value={settings?.currency ?? null}
+            onValueChange={(currency) => currency && update.mutate({ currency })}
+            disabled={isLoading || update.isPending}
+          >
+            <SelectTrigger className="w-full sm:w-64" aria-label={t("Currency")}>
+              <SelectValue placeholder={t("Currency")} />
+            </SelectTrigger>
+            <SelectContent>
+              {currencyItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </SettingRow>
+        <SettingRow title={t("Regional format")} description={t("Number separators and date order.")}>
           <Select
             items={LOCALE_ITEMS}
             value={settings?.locale ?? null}
             onValueChange={(locale) => locale && update.mutate({ locale })}
             disabled={isLoading || update.isPending}
           >
-            <SelectTrigger className="w-full sm:w-64" aria-label="Regional format">
-              <SelectValue placeholder="Region" />
+            <SelectTrigger className="w-full sm:w-64" aria-label={t("Regional format")}>
+              <SelectValue placeholder={t("Region")} />
             </SelectTrigger>
             <SelectContent>
               {LOCALE_ITEMS.map((item) => (
@@ -103,7 +131,7 @@ const RegionalCard = () => {
           </Select>
         </SettingRow>
         <div className="pt-4 text-sm text-muted-foreground">
-          Preview:{" "}
+          {t("Preview:")}{" "}
           <span className="font-medium text-foreground tabular-nums">{money(-1234.5)}</span>
           {" · "}
           <span className="font-medium text-foreground">{date(new Date(), "PPP")}</span>
@@ -136,13 +164,14 @@ export const SettingsView = () => {
   const { theme, setTheme } = useTheme();
   const { user, isLoaded } = useUser();
   const { openUserProfile } = useClerk();
+  const { t } = useI18n();
 
   return (
     <div className="grid gap-6">
       <Card>
         <CardHeader>
-          <CardTitle>Profile</CardTitle>
-          <CardDescription>Your personal information and security.</CardDescription>
+          <CardTitle>{t("Profile")}</CardTitle>
+          <CardDescription>{t("Your personal information and security.")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -156,7 +185,7 @@ export const SettingsView = () => {
                 />
                 <div>
                   <p className="text-sm font-medium">
-                    {user.fullName || user.username || "Your account"}
+                    {user.fullName || user.username || t("Your account")}
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {user.primaryEmailAddress?.emailAddress}
@@ -173,7 +202,7 @@ export const SettingsView = () => {
               </div>
             )}
             <Button variant="outline" onClick={() => openUserProfile()}>
-              Manage account
+              {t("Manage account")}
             </Button>
           </div>
         </CardContent>
@@ -183,13 +212,13 @@ export const SettingsView = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>Appearance</CardTitle>
-          <CardDescription>Choose how Finance looks on this device.</CardDescription>
+          <CardTitle>{t("Appearance")}</CardTitle>
+          <CardDescription>{t("Choose how My Finance looks on this device.")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div
             role="radiogroup"
-            aria-label="Theme"
+            aria-label={t("Theme")}
             className="grid grid-cols-3 gap-3 sm:max-w-md"
           >
             {THEMES.map(({ value, label, icon: Icon }) => {
@@ -209,7 +238,7 @@ export const SettingsView = () => {
                   )}
                 >
                   <Icon className="size-5" />
-                  {label}
+                  {t(label)}
                 </button>
               );
             })}

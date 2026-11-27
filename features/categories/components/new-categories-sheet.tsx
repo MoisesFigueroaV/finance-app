@@ -10,9 +10,11 @@ import {
 import { useNewCategories } from "@/features/categories/hooks/use-new-categories";
 import { CategoriesForm } from "@/features/categories/components/categories-form";
 import { useCreateCategories } from "@/features/categories/api/use-create-categories";
+import { useI18n } from "@/providers/i18n-provider";
 
 export const NewCategoriesSheet = () => {
   const { isOpen, onClose } = useNewCategories();
+  const { t } = useI18n();
 
   const mutation = useCreateCategories();
 
@@ -28,9 +30,9 @@ export const NewCategoriesSheet = () => {
     <Sheet open={isOpen} onOpenChange={onClose}>
       <SheetContent className="overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>New Category</SheetTitle>
+          <SheetTitle>{t("New category")}</SheetTitle>
           <SheetDescription>
-            Create a new category to organize your transactions.
+            {t("Create a new category to organize your transactions.")}
           </SheetDescription>
         </SheetHeader>
 

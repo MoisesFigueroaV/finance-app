@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
 
+import { getTranslations } from "@/lib/i18n/server";
+
 import { PageHeader } from "@/components/page-header";
 import { SettingsView } from "./settings-view";
 
-export const metadata: Metadata = {
-  title: "Settings",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("Settings") };
+}
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const t = await getTranslations();
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Settings"
-        description="Manage your profile, appearance and plan."
+        title={t("Settings")}
+        description={t("Manage your profile, appearance and language.")}
       />
       <SettingsView />
     </div>

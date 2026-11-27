@@ -6,7 +6,7 @@ import { AuthLayout } from "@/components/auth/auth-layout";
 export default function Page() {
   return (
     <AuthLayout
-      title="Welcome back"
+      title="Welcome back!"
       description="Log in to get back to your dashboard."
     >
       <ClerkLoading>

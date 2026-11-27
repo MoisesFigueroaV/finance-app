@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { tt } from "@/lib/i18n/client";
 import { InferRequestType, InferResponseType } from "hono";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -20,14 +21,14 @@ export const useBulkDeleteTransactions = () => {
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Transactions deleted");
+      toast.success(tt("Transactions deleted"));
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       queryClient.invalidateQueries({ queryKey: ["summary"] });
       queryClient.invalidateQueries({ queryKey: ["accounts"] });
       queryClient.invalidateQueries({ queryKey: ["budgets"] });
     },
     onError: () => {
-      toast.error("Failed to delete transactions");
+      toast.error(tt("Failed to delete transactions"));
     },
   });
 

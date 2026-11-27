@@ -7,6 +7,7 @@ import { useGetCategories } from "@/features/categories/api/use-get-categories";
 import { useBulkDeleteCategories } from "@/features/categories/api/use-bulk-delete-categories";
 import { columns } from "@/features/categories/components/columns";
 
+import { useI18n } from "@/providers/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
@@ -15,6 +16,7 @@ import { TablePageLoading } from "@/components/table-page-loading";
 
 const CategoriesPage = () => {
   const newCategories = useNewCategories();
+  const { t } = useI18n();
   const bulkDelete = useBulkDeleteCategories();
   const categoriesQuery = useGetCategories();
   const categories = categoriesQuery.data || [];
@@ -26,20 +28,20 @@ const CategoriesPage = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Categories"
-        description="Group your transactions to understand where money goes."
+        title={t("Categories")}
+        description={t("Group your transactions to understand where money goes.")}
       >
         <Button onClick={newCategories.onOpen} className="h-9">
           <Plus />
-          New category
+          {t("New category")}
         </Button>
       </PageHeader>
       <Card>
         <CardContent>
           <DataTable
             filterKey="name"
-            filterPlaceholder="Search categories..."
-            emptyMessage="No categories yet. Create your first one."
+            filterPlaceholder={t("Search categories…")}
+            emptyMessage={t("No categories yet. Create your first one.")}
             columns={columns}
             data={categories}
             onDelete={(rows) =>

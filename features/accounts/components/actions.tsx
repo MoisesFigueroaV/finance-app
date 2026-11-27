@@ -5,6 +5,7 @@ import { Edit, MoreHorizontal, Trash } from "lucide-react";
 import { useOpenAccount } from "@/features/accounts/hooks/use-open-account";
 import { useDeleteAccount } from "@/features/accounts/api/use-delete-account";
 
+import { useI18n } from "@/providers/i18n-provider";
 import { useConfirm } from "@/app/hooks/use-confirm";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,9 +20,10 @@ type Props = {
 };
 
 export const Actions = ({ id }: Props) => {
+  const { t } = useI18n();
   const [ConfirmDialog, confirm] = useConfirm(
-    "Delete account?",
-    "All transactions in this account will be deleted too."
+    t("Delete account?"),
+    t("All transactions in this account will be deleted too.")
   );
 
   const deleteMutation = useDeleteAccount(id);
@@ -41,7 +43,7 @@ export const Actions = ({ id }: Props) => {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="ghost" size="icon-sm" aria-label="Open account actions" />
+            <Button variant="ghost" size="icon-sm" aria-label={t("Open account actions")} />
           }
         >
           <MoreHorizontal />
@@ -52,7 +54,7 @@ export const Actions = ({ id }: Props) => {
             onClick={() => onOpen(id)}
           >
             <Edit />
-            Edit
+            {t("Edit")}
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
@@ -60,7 +62,7 @@ export const Actions = ({ id }: Props) => {
             onClick={handleDelete}
           >
             <Trash />
-            Delete
+            {t("Delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

@@ -21,6 +21,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { useI18n } from "@/providers/i18n-provider";
 
 const formSchema = z.object({
   date: z.date(),
@@ -57,6 +58,7 @@ export const TransactionForm = ({
   onCreateAccount,
   onCreateCategory,
 }: Props) => {
+  const { t } = useI18n();
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -73,7 +75,7 @@ export const TransactionForm = ({
     const amount = parseFloat(values.amount);
 
     if (Number.isNaN(amount)) {
-      form.setError("amount", { message: "Enter a valid amount" });
+      form.setError("amount", { message: t("Enter a valid amount") });
       return;
     }
 
@@ -101,7 +103,7 @@ export const TransactionForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Date</FormLabel>
+              <FormLabel>{t("Date")}</FormLabel>
               <FormControl>
                 <DatePicker
                   value={field.value}
@@ -120,11 +122,11 @@ export const TransactionForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Account</FormLabel>
+              <FormLabel>{t("Account")}</FormLabel>
 
               <FormControl>
                 <Select
-                  placeholder="Select an account"
+                  placeholder={t("Select an account")}
                   options={accountOptions}
                   onCreate={onCreateAccount}
                   value={field.value}
@@ -143,11 +145,11 @@ export const TransactionForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Category</FormLabel>
+              <FormLabel>{t("Category")}</FormLabel>
 
               <FormControl>
                 <Select
-                  placeholder="Select a category"
+                  placeholder={t("Select a category")}
                   options={categoryOptions}
                   onCreate={onCreateCategory}
                   value={field.value ?? undefined}
@@ -166,14 +168,14 @@ export const TransactionForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Payee</FormLabel>
+              <FormLabel>{t("Payee")}</FormLabel>
 
               <FormControl>
                 <Input
                   {...field}
                   value={field.value ?? ""}
                   disabled={disabled}
-                  placeholder="Add a payee"
+                  placeholder={t("Add a payee")}
                 />
               </FormControl>
               <FormMessage />
@@ -187,7 +189,7 @@ export const TransactionForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Amount</FormLabel>
+              <FormLabel>{t("Amount")}</FormLabel>
 
               <FormControl>
                 <AmountInput
@@ -208,14 +210,14 @@ export const TransactionForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Notes</FormLabel>
+              <FormLabel>{t("Notes")}</FormLabel>
 
               <FormControl>
                 <Textarea
                   {...field}
                   value={field.value ?? ""}
                   disabled={disabled}
-                  placeholder="Optional notes"
+                  placeholder={t("Optional notes")}
                 />
               </FormControl>
               <FormMessage />
@@ -228,7 +230,7 @@ export const TransactionForm = ({
           className="w-full"
           disabled={disabled}
         >
-          {id ? "Save changes" : "Create transaction"}
+          {id ? t("Save changes") : t("Create transaction")}
         </Button>
 
         {!!id && (
@@ -240,7 +242,7 @@ export const TransactionForm = ({
             variant="outline"
           >
             <Trash />
-            Delete transaction
+            {t("Delete transaction")}
           </Button>
         )}
       </form>

@@ -7,6 +7,7 @@ import { useGetAccounts } from "@/features/accounts/api/use-get-accounts";
 import { useBulkDeleteAccounts } from "@/features/accounts/api/use-bulk-delete-accounts";
 import { columns } from "@/features/accounts/components/columns";
 
+import { useI18n } from "@/providers/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
@@ -15,6 +16,7 @@ import { TablePageLoading } from "@/components/table-page-loading";
 
 const AccountsPage = () => {
   const newAccount = useNewAccount();
+  const { t } = useI18n();
   const bulkDelete = useBulkDeleteAccounts();
   const accountsQuery = useGetAccounts();
   const accounts = accountsQuery.data || [];
@@ -26,20 +28,20 @@ const AccountsPage = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Accounts"
-        description="Bank accounts, cards and cash you track."
+        title={t("Accounts")}
+        description={t("Bank accounts, cards and cash you track.")}
       >
         <Button onClick={newAccount.onOpen} className="h-9">
           <Plus />
-          New account
+          {t("New account")}
         </Button>
       </PageHeader>
       <Card>
         <CardContent>
           <DataTable
             filterKey="name"
-            filterPlaceholder="Search accounts..."
-            emptyMessage="No accounts yet. Create your first one."
+            filterPlaceholder={t("Search accounts…")}
+            emptyMessage={t("No accounts yet. Create your first one.")}
             columns={columns}
             data={accounts}
             onDelete={(rows) =>

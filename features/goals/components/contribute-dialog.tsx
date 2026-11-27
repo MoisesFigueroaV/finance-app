@@ -16,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useI18n } from "@/providers/i18n-provider";
 
 type Props = {
   goal: Goal;
@@ -26,6 +27,7 @@ export const ContributeDialog = ({ goal, onClose }: Props) => {
   const [mode, setMode] = useState<"add" | "withdraw">("add");
   const [value, setValue] = useState("");
   const contribute = useContributeGoal();
+  const { t } = useI18n();
 
   const parsed = parseFloat(value);
   const isValid = !Number.isNaN(parsed) && parsed > 0;
@@ -35,7 +37,7 @@ export const ContributeDialog = ({ goal, onClose }: Props) => {
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>{goal.name}</DialogTitle>
-          <DialogDescription>Record money you set aside for this goal.</DialogDescription>
+          <DialogDescription>{t("Record money you set aside for this goal.")}</DialogDescription>
         </DialogHeader>
         <form
           className="grid gap-3"
@@ -61,15 +63,15 @@ export const ContributeDialog = ({ goal, onClose }: Props) => {
                   mode === option && "bg-background text-foreground shadow-sm",
                 )}
               >
-                {option === "add" ? "Add" : "Withdraw"}
+                {option === "add" ? t("Add") : t("Withdraw")}
               </button>
             ))}
           </div>
-          <Label>Amount</Label>
+          <Label>{t("Amount")}</Label>
           <AmountInput value={value} onChange={(v) => setValue(v ?? "")} positiveOnly placeholder="0.00" />
           <DialogFooter className="mt-2">
             <Button type="submit" disabled={!isValid || contribute.isPending}>
-              {mode === "add" ? "Add to goal" : "Withdraw"}
+              {mode === "add" ? t("Add to goal") : t("Withdraw")}
             </Button>
           </DialogFooter>
         </form>

@@ -5,6 +5,7 @@ import CreatableSelect from "react-select/creatable";
 import type { SingleValue } from "react-select";
 
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/providers/i18n-provider";
 
 type Props = {
   onChange: (value?: string) => void;
@@ -23,6 +24,8 @@ export const Select = ({
   options = [],
   placeholder,
 }: Props) => {
+  const { t } = useI18n();
+
   const onSelect = (
     option: SingleValue<{ label: string; value: string }>
   ) => {
@@ -35,7 +38,9 @@ export const Select = ({
 
   return (
     <CreatableSelect
-      placeholder={placeholder}
+      placeholder={placeholder ?? t("Select…")}
+      noOptionsMessage={() => t("No options")}
+      formatCreateLabel={(input) => t("Create \"{name}\"", { name: input })}
       unstyled
       className="text-sm"
       classNames={{

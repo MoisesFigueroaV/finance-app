@@ -1,6 +1,8 @@
 import { useState } from "react";
+import type { MessageKey } from "@/lib/i18n";
 import { FileSearch, Loader2, PieChart, Radar, Target } from "lucide-react";
 
+import { useI18n } from "@/providers/i18n-provider";
 import { usePaywall } from "@/features/subscriptions/hooks/use-paywall";
 
 import {
@@ -21,7 +23,7 @@ import { RadarVariant } from "@/components/radar-variant";
 import { RadialVariant } from "@/components/radial-variant";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const CHART_TYPES = [
+const CHART_TYPES: { value: string; label: MessageKey }[] = [
   { value: "pie", label: "Pie chart" },
   { value: "radar", label: "Radar chart" },
   { value: "radial", label: "Radial chart" },
@@ -37,6 +39,8 @@ type Props = {
 export const SpendingPie = ({ data = [] }: Props) => {
   const [chartType, setChartType] = useState("pie");
   const { shouldBlock, triggerPaywall } = usePaywall();
+  const { t } = useI18n();
+  const chartTypes = CHART_TYPES.map((item) => ({ ...item, label: t(item.label) }));
 
   const onTypeChange = (type: string) => {
     if (type !== "pie" && shouldBlock) {
@@ -51,10 +55,10 @@ export const SpendingPie = ({ data = [] }: Props) => {
     <Card className="h-full">
       <CardHeader className="flex flex-row items-center justify-between gap-4">
         <CardTitle className="text-base font-semibold line-clamp-1">
-          Categories
+          {t("Categories")}
         </CardTitle>
         <Select
-          items={CHART_TYPES}
+          items={chartTypes}
           value={chartType}
           onValueChange={(value) => {
             if (!value) return;
@@ -62,14 +66,14 @@ export const SpendingPie = ({ data = [] }: Props) => {
           }}
         >
           <SelectTrigger size="sm" className="w-auto">
-            <SelectValue placeholder="Chart type" />
+            <SelectValue placeholder={t("Chart type")} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="pie">
               <div className="flex items-center">
                 <PieChart className="size-4 mr-2 shrink-0" />
                 <p className="line-clamp-1">
-                  Pie chart
+                  {t("Pie chart")}
                 </p>
               </div>
             </SelectItem>
@@ -77,7 +81,7 @@ export const SpendingPie = ({ data = [] }: Props) => {
               <div className="flex items-center">
                 <Radar className="size-4 mr-2 shrink-0" />
                 <p className="line-clamp-1">
-                  Radar chart
+                  {t("Radar chart")}
                 </p>
               </div>
             </SelectItem>
@@ -85,7 +89,7 @@ export const SpendingPie = ({ data = [] }: Props) => {
               <div className="flex items-center">
                 <Target className="size-4 mr-2 shrink-0" />
                 <p className="line-clamp-1">
-                  Radial chart
+                  {t("Radial chart")}
                 </p>
               </div>
             </SelectItem>
@@ -99,8 +103,8 @@ export const SpendingPie = ({ data = [] }: Props) => {
               <FileSearch className="size-5 text-muted-foreground" />
             </span>
             <div className="space-y-1">
-              <p className="text-sm font-medium">No data for this period</p>
-              <p className="text-sm text-muted-foreground">Try another date range or add transactions.</p>
+              <p className="text-sm font-medium">{t("No data for this period")}</p>
+              <p className="text-sm text-muted-foreground">{t("Try another date range or add transactions.")}</p>
             </div>
           </div>
         ) : (

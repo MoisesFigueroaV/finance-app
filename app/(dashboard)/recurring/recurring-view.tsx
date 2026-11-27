@@ -17,12 +17,14 @@ import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
 import { TablePageLoading } from "@/components/table-page-loading";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useI18n } from "@/providers/i18n-provider";
 
 export const RecurringView = () => {
   const { data = [], isLoading } = useGetRecurringList();
   const sheet = useRecurringSheet();
   const toggle = useToggleRecurring();
   const { money, date } = useFormat();
+  const { t } = useI18n();
 
   if (isLoading) {
     return <TablePageLoading />;
@@ -42,12 +44,12 @@ export const RecurringView = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Recurring"
-        description="Subscriptions, bills and income that repeat automatically."
+        title={t("Recurring")}
+        description={t("Subscriptions, bills and income that repeat automatically.")}
       >
         <Button className="h-9" onClick={() => sheet.onOpen()}>
           <Plus />
-          New recurring
+          {t("New recurring")}
         </Button>
       </PageHeader>
 
@@ -56,12 +58,12 @@ export const RecurringView = () => {
           <CardContent>
             <EmptyState
               icon={Repeat}
-              title="No recurring transactions yet"
-              description="Add your rent, subscriptions or salary and they'll be logged for you."
+              title={t("No recurring transactions yet")}
+              description={t("Add your rent, subscriptions or salary and they'll be logged for you.")}
               action={
                 <Button onClick={() => sheet.onOpen()}>
                   <Plus />
-                  New recurring
+                  {t("New recurring")}
                 </Button>
               }
             />
@@ -72,19 +74,19 @@ export const RecurringView = () => {
           <div className="grid gap-4 md:grid-cols-3">
             <Card>
               <CardContent className="space-y-1">
-                <p className="text-sm text-muted-foreground">Monthly recurring income</p>
+                <p className="text-sm text-muted-foreground">{t("Monthly recurring income")}</p>
                 <p className="text-2xl font-semibold tabular-nums text-success">{money(monthlyIncome)}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="space-y-1">
-                <p className="text-sm text-muted-foreground">Monthly recurring expenses</p>
+                <p className="text-sm text-muted-foreground">{t("Monthly recurring expenses")}</p>
                 <p className="text-2xl font-semibold tabular-nums text-destructive">{money(monthlyExpenses)}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="space-y-1">
-                <p className="text-sm text-muted-foreground">Due in the next 30 days</p>
+                <p className="text-sm text-muted-foreground">{t("Due in the next 30 days")}</p>
                 <p className="text-2xl font-semibold tabular-nums">{upcoming.length}</p>
               </CardContent>
             </Card>
@@ -92,8 +94,8 @@ export const RecurringView = () => {
 
           <Card>
             <CardHeader>
-              <CardTitle>All recurring transactions</CardTitle>
-              <CardDescription>Sorted by next date. Pause one to stop generating it.</CardDescription>
+              <CardTitle>{t("All recurring transactions")}</CardTitle>
+              <CardDescription>{t("Sorted by next date. Pause one to stop generating it.")}</CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="divide-y">
@@ -114,17 +116,17 @@ export const RecurringView = () => {
                           {item.payee}
                         </p>
                         <p className="truncate text-sm text-muted-foreground">
-                          {FREQUENCY_LABEL[item.frequency]} · {item.account}
+                          {t(FREQUENCY_LABEL[item.frequency])} · {item.account}
                           {item.category ? ` · ${item.category}` : ""}
                         </p>
                       </button>
                       <div className="hidden text-right text-sm sm:block">
-                        <p className="text-muted-foreground">Next</p>
+                        <p className="text-muted-foreground">{t("Next")}</p>
                         <p className="font-medium">
                           {date(item.nextDate, "PP")}
                           {item.active && days >= 0 && days <= 7 && (
                             <Badge variant="secondary" className="ml-2">
-                              {days === 0 ? "Today" : `in ${days}d`}
+                              {days === 0 ? t("Today") : t("in {days}d", { days })}
                             </Badge>
                           )}
                         </p>
@@ -138,7 +140,7 @@ export const RecurringView = () => {
                       <Switch
                         checked={item.active}
                         onCheckedChange={(checked) => toggle.mutate({ id: item.id, active: checked })}
-                        aria-label={item.active ? `Pause ${item.payee}` : `Resume ${item.payee}`}
+                        aria-label={item.active ? t("Pause {name}", { name: item.payee }) : t("Resume {name}", { name: item.payee })}
                       />
                     </li>
                   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { useI18n } from "@/providers/i18n-provider";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,6 +20,7 @@ export const useConfirm = (
   const [promise, setPromise] = useState<{
     resolve: (value: boolean) => void;
   } | null>(null);
+  const { t } = useI18n();
 
   const confirm = () =>
     new Promise((resolve) => {
@@ -48,9 +50,9 @@ export const useConfirm = (
         </DialogHeader>
         <DialogFooter className="pt-2">
           <Button onClick={handleCancel} variant="outline">
-            Cancel
+            {t("Cancel")}
           </Button>
-          <Button onClick={handleConfirm}>Confirm</Button>
+          <Button onClick={handleConfirm}>{t("Confirm")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

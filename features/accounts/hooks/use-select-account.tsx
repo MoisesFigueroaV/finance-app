@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useI18n } from "@/providers/i18n-provider";
 
 type SelectAccountState = {
   resolve: (value: string | undefined) => void;
@@ -32,6 +33,7 @@ export const useSelectAccount = () => {
   }));
 
   const [promise, setPromise] = useState<SelectAccountState | null>(null);
+  const { t } = useI18n();
 
   const selectValue = useRef<string | undefined>(undefined);
 
@@ -66,14 +68,14 @@ export const useSelectAccount = () => {
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Select Account</DialogTitle>
+          <DialogTitle>{t("Select account")}</DialogTitle>
           <DialogDescription>
-            Please select an account to continue.
+            {t("Please select an account to continue.")}
           </DialogDescription>
         </DialogHeader>
 
         <Select
-          placeholder="Select an account"
+          placeholder={t("Select an account")}
           options={accountOptions}
           onCreate={onCreateAccount}
           onChange={(value) => {
@@ -84,11 +86,11 @@ export const useSelectAccount = () => {
 
         <DialogFooter className="pt-2">
           <Button onClick={handleCancel} variant="outline">
-            Cancel
+            {t("Cancel")}
           </Button>
 
           <Button onClick={handleConfirm}>
-            Confirm
+            {t("Confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -7,6 +7,7 @@ import { useFormat } from "@/features/settings/hooks/use-format";
 
 import { cn } from "@/lib/utils";
 import { Progress } from "@/components/ui/progress";
+import { useI18n } from "@/providers/i18n-provider";
 
 type Props = {
   category: string;
@@ -26,6 +27,7 @@ export const STATUS_COLOR: Record<BudgetStatus, string> = {
 
 export const BudgetRow = ({ category, spent, amount, percent, status, compact }: Props) => {
   const { money } = useFormat();
+  const { t } = useI18n();
 
   return (
     <div className="space-y-2">
@@ -34,7 +36,7 @@ export const BudgetRow = ({ category, spent, amount, percent, status, compact }:
           {(status === "warning" || status === "over") && (
             <AlertTriangle
               className={cn("size-4", status === "over" ? "text-destructive" : "text-chart-4")}
-              aria-label={status === "over" ? "Over budget" : "Close to the limit"}
+              aria-label={status === "over" ? t("Over budget") : t("Close to the limit")}
             />
           )}
           {category}
@@ -43,13 +45,13 @@ export const BudgetRow = ({ category, spent, amount, percent, status, compact }:
           <span className={cn("font-medium text-foreground", status === "over" && "text-destructive")}>
             {money(spent)}
           </span>
-          {amount !== null ? ` / ${money(amount)}` : compact ? "" : " · no budget"}
+          {amount !== null ? ` / ${money(amount)}` : compact ? "" : ` · ${t("no budget")}`}
         </span>
       </div>
       {amount !== null && (
         <Progress
           value={percent}
-          label={`${category} budget`}
+          label={t("{category} budget", { category })}
           indicatorClassName={STATUS_COLOR[status]}
         />
       )}

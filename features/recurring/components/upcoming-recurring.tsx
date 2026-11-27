@@ -9,23 +9,25 @@ import { useFormat } from "@/features/settings/hooks/use-format";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useI18n } from "@/providers/i18n-provider";
 
 export const UpcomingRecurring = () => {
   const { data = [], isLoading } = useGetRecurringList();
   const { money, date } = useFormat();
+  const { t } = useI18n();
 
   const upcoming = data.filter((item) => item.active).slice(0, 5);
 
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="text-base font-semibold">Upcoming recurring</CardTitle>
+        <CardTitle className="text-base font-semibold">{t("Upcoming recurring")}</CardTitle>
         <CardAction>
           <Link
             href="/recurring"
             className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
-            View all <ArrowRight className="size-3.5" />
+            {t("View all")} <ArrowRight className="size-3.5" />
           </Link>
         </CardAction>
       </CardHeader>
@@ -36,9 +38,9 @@ export const UpcomingRecurring = () => {
           </div>
         ) : upcoming.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
-            Nothing scheduled.{" "}
+            {t("Nothing scheduled.")}{" "}
             <Link href="/recurring" className="font-medium text-primary hover:underline">
-              Add a recurring transaction
+              {t("Add a recurring transaction")}
             </Link>
           </p>
         ) : (

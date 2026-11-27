@@ -11,7 +11,8 @@ import {
   useSearchParams,
 } from "next/navigation";
 
-import { formatDateRange } from "@/lib/utils";
+import { useI18n } from "@/providers/i18n-provider";
+import { useFormat } from "@/features/settings/hooks/use-format";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -24,6 +25,8 @@ import {
 export const DateFilter = () => {
   const router = useRouter();
   const pathname = usePathname();
+  const { t } = useI18n();
+  const { dateRange, dateLocale } = useFormat();
 
   const params = useSearchParams();
   const accountId = params.get("accountId");
@@ -74,7 +77,7 @@ export const DateFilter = () => {
             className="h-9 w-full justify-start bg-card px-3 font-normal sm:w-auto"
           >
             <CalendarIcon className="text-muted-foreground" />
-            <span>{formatDateRange(paramState)}</span>
+            <span>{dateRange(paramState)}</span>
             <ChevronDown className="ml-auto text-muted-foreground sm:ml-1" />
           </Button>
         }
@@ -86,6 +89,7 @@ export const DateFilter = () => {
         <Calendar
           autoFocus
           mode="range"
+          locale={dateLocale}
           defaultMonth={date?.from}
           selected={date}
           onSelect={setDate}
@@ -100,7 +104,7 @@ export const DateFilter = () => {
                 className="w-full"
                 variant="outline"
               >
-                Reset
+                {t("Reset")}
               </Button>
             }
           />
@@ -111,7 +115,7 @@ export const DateFilter = () => {
                 disabled={!date?.from || !date?.to}
                 className="w-full"
               >
-                Apply
+                {t("Apply")}
               </Button>
             }
           />

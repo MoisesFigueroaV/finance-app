@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { tt } from "@/lib/i18n/client";
 import { InferRequestType } from "hono";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -22,10 +23,10 @@ export const useUpdateSettings = () => {
     },
     onSuccess: (data) => {
       queryClient.setQueryData(["settings"], data);
-      toast.success("Preferences saved");
+      toast.success(tt("Preferences saved"));
     },
     onError: () => {
-      toast.error("Failed to save preferences");
+      toast.error(tt("Failed to save preferences"));
     },
   });
 };

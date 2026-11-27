@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { InferRequestType, InferResponseType } from "hono";
 import { toast } from "sonner";
+import { tt } from "@/lib/i18n/client";
 
 import { client } from "@/lib/hono";
 
@@ -24,7 +25,7 @@ export const useEditCategories = (id?: string) => {
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Category updated");
+      toast.success(tt("Category updated"));
       // Revalida la categoría individual, la lista y las transacciones relacionadas
       queryClient.invalidateQueries({ queryKey: ["category", { id }] });
       queryClient.invalidateQueries({ queryKey: ["categories"] });
@@ -32,7 +33,7 @@ export const useEditCategories = (id?: string) => {
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
     },
     onError: () => {
-      toast.error("Failed to edit categories");
+      toast.error(tt("Failed to edit categories"));
     },
   });
 

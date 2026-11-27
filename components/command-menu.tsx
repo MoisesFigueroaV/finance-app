@@ -28,6 +28,7 @@ import { useGoalSheet } from "@/features/goals/hooks/use-goal-sheet";
 import { useGetAccounts } from "@/features/accounts/api/use-get-accounts";
 import { useGetCategories } from "@/features/categories/api/use-get-categories";
 import { useFormat } from "@/features/settings/hooks/use-format";
+import { useI18n } from "@/providers/i18n-provider";
 
 import { client } from "@/lib/hono";
 import { cn, convertAmountFromMiliunits } from "@/lib/utils";
@@ -67,6 +68,7 @@ export const CommandMenu = () => {
   const { isOpen, setOpen, toggle } = useCommandMenu();
   const { resolvedTheme, setTheme } = useTheme();
   const { money, date } = useFormat();
+  const { t } = useI18n();
 
   const newTransaction = useNewTransaction();
   const openTransaction = useOpenTransaction();
@@ -122,21 +124,21 @@ export const CommandMenu = () => {
     const base: Item[] = [
       ...routes.map((r) => ({
         id: `nav-${r.href}`,
-        group: "Go to",
-        label: r.label,
+        group: t("Go to"),
+        label: t(r.label),
         icon: r.icon,
         run: run(() => router.push(r.href)),
       })),
-      { id: "new-tx", group: "Create", label: "New transaction", hint: "N", icon: Plus, run: run(newTransaction.onOpen) },
-      { id: "new-account", group: "Create", label: "New account", icon: Plus, run: run(newAccount.onOpen) },
-      { id: "new-category", group: "Create", label: "New category", icon: Plus, run: run(newCategory.onOpen) },
-      { id: "new-recurring", group: "Create", label: "New recurring transaction", icon: Plus, run: run(() => recurringSheet.onOpen()) },
-      { id: "new-goal", group: "Create", label: "New savings goal", icon: Plus, run: run(() => goalSheet.onOpen()) },
+      { id: "new-tx", group: t("Create"), label: t("New transaction"), hint: "N", icon: Plus, run: run(newTransaction.onOpen) },
+      { id: "new-account", group: t("Create"), label: t("New account"), icon: Plus, run: run(newAccount.onOpen) },
+      { id: "new-category", group: t("Create"), label: t("New category"), icon: Plus, run: run(newCategory.onOpen) },
+      { id: "new-recurring", group: t("Create"), label: t("New recurring transaction"), icon: Plus, run: run(() => recurringSheet.onOpen()) },
+      { id: "new-goal", group: t("Create"), label: t("New savings goal"), icon: Plus, run: run(() => goalSheet.onOpen()) },
       {
         id: "theme",
-        group: "Preferences",
-        label: resolvedTheme === "dark" ? "Switch to light theme" : "Switch to dark theme",
-        keywords: "theme dark light mode",
+        group: t("Preferences"),
+        label: resolvedTheme === "dark" ? t("Switch to light theme") : t("Switch to dark theme"),
+        keywords: "theme dark light mode tema oscuro claro",
         icon: Moon,
         run: run(() => setTheme(resolvedTheme === "dark" ? "light" : "dark")),
       },
@@ -154,7 +156,7 @@ export const CommandMenu = () => {
       .slice(0, 5)
       .map((a) => ({
         id: `account-${a.id}`,
-        group: "Accounts",
+        group: t("Accounts"),
         label: a.name,
         icon: Wallet,
         run: run(() => openAccount.onOpen(a.id)),
@@ -165,27 +167,27 @@ export const CommandMenu = () => {
       .slice(0, 5)
       .map((c) => ({
         id: `category-${c.id}`,
-        group: "Categories",
+        group: t("Categories"),
         label: c.name,
         icon: Tags,
         run: run(() => openCategory.onOpen(c.id)),
       }));
 
     const transactionItems: Item[] = transactions
-      .filter((t) => matches(`${t.payee} ${t.notes ?? ""} ${t.category ?? ""}`))
+      .filter((tx) => matches(`${tx.payee} ${tx.notes ?? ""} ${tx.category ?? ""}`))
       .slice(0, 8)
-      .map((t) => ({
-        id: `tx-${t.id}`,
-        group: "Transactions",
-        label: t.payee,
-        hint: `${date(t.date, "PP")} · ${money(convertAmountFromMiliunits(t.amount))}`,
+      .map((tx) => ({
+        id: `tx-${tx.id}`,
+        group: t("Transactions"),
+        label: tx.payee,
+        hint: `${date(tx.date, "PP")} · ${money(convertAmountFromMiliunits(tx.amount))}`,
         icon: ArrowLeftRight,
-        run: run(() => openTransaction.onOpen(t.id)),
+        run: run(() => openTransaction.onOpen(tx.id)),
       }));
 
     return [...filtered, ...accountItems, ...categoryItems, ...transactionItems];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, accounts, categories, transactions, resolvedTheme, money, date]);
+  }, [query, accounts, categories, transactions, resolvedTheme, money, date, t]);
 
   const safeActive = Math.min(active, Math.max(items.length - 1, 0));
 
@@ -213,7 +215,7 @@ export const CommandMenu = () => {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => (open ? setOpen(true) : close())}>
       <DialogContent showCloseButton={false} className="top-[15%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl">
-        <DialogTitle className="sr-only">Search and commands</DialogTitle>
+        <DialogTitle className="sr-only">{t("Search and commands")}</DialogTitle>
         <div className="flex items-center gap-2 border-b px-3">
           <Search className="size-4 shrink-0 text-muted-foreground" />
           <input
@@ -224,7 +226,7 @@ export const CommandMenu = () => {
               setActive(0);
             }}
             onKeyDown={onInputKeyDown}
-            placeholder="Search transactions, accounts, pages…"
+            placeholder={t("Search transactions, accounts, pages…")}
             role="combobox"
             aria-expanded
             aria-controls="command-list"
@@ -235,7 +237,7 @@ export const CommandMenu = () => {
         </div>
         <div ref={listRef} id="command-list" role="listbox" className="max-h-96 overflow-y-auto p-2">
           {items.length === 0 && (
-            <p className="py-8 text-center text-sm text-muted-foreground">No results for “{query}”.</p>
+            <p className="py-8 text-center text-sm text-muted-foreground">{t("No results for “{query}”.", { query })}</p>
           )}
           {items.map((item, index) => {
             const showGroup = item.group !== lastGroup;
@@ -273,9 +275,9 @@ export const CommandMenu = () => {
           })}
         </div>
         <div className="flex items-center gap-4 border-t bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-          <span><kbd className="font-sans">↑↓</kbd> navigate</span>
-          <span><kbd className="font-sans">↵</kbd> open</span>
-          <span className="ml-auto"><kbd className="font-sans">N</kbd> new transaction · <kbd className="font-sans">/</kbd> search</span>
+          <span><kbd className="font-sans">↑↓</kbd> {t("navigate")}</span>
+          <span><kbd className="font-sans">↵</kbd> {t("open")}</span>
+          <span className="ml-auto"><kbd className="font-sans">N</kbd> {t("new transaction")} · <kbd className="font-sans">/</kbd> {t("search")}</span>
         </div>
       </DialogContent>
     </Dialog>

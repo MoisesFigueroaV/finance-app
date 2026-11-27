@@ -5,6 +5,7 @@ import { Edit, MoreHorizontal, Trash } from "lucide-react";
 import { useOpenCategories } from "@/features/categories/hooks/use-open-categories";
 import { useDeleteCategories } from "@/features/categories/api/use-delete-categories";
 
+import { useI18n } from "@/providers/i18n-provider";
 import { useConfirm } from "@/app/hooks/use-confirm";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,9 +20,10 @@ type Props = {
 };
 
 export const Actions = ({ id }: Props) => {
+  const { t } = useI18n();
   const [ConfirmDialog, confirm] = useConfirm(
-    "Delete category?",
-    "Transactions in this category will become uncategorized."
+    t("Delete category?"),
+    t("Transactions in this category will become uncategorized.")
   );
 
   const deleteMutation = useDeleteCategories(id);
@@ -41,7 +43,7 @@ export const Actions = ({ id }: Props) => {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="ghost" size="icon-sm" aria-label="Open category actions" />
+            <Button variant="ghost" size="icon-sm" aria-label={t("Open category actions")} />
           }
         >
           <MoreHorizontal />
@@ -52,7 +54,7 @@ export const Actions = ({ id }: Props) => {
             onClick={() => onOpen(id)}
           >
             <Edit />
-            Edit
+            {t("Edit")}
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
@@ -60,7 +62,7 @@ export const Actions = ({ id }: Props) => {
             onClick={handleDelete}
           >
             <Trash />
-            Delete
+            {t("Delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

@@ -20,15 +20,17 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useI18n } from "@/providers/i18n-provider";
 
 type FormValues = ApiFormValues;
 
 export const EditTransactionSheet = () => {
   const { isOpen, onClose, id } = useOpenTransaction();
+  const { t } = useI18n();
 
   const [ConfirmDialog, confirm] = useConfirm(
-    "Are you sure?",
-    "You are about to delete this transaction."
+    t("Are you sure?"),
+    t("You are about to delete this transaction.")
   );
 
   const transactionQuery = useGetTransaction(id);
@@ -112,10 +114,10 @@ export const EditTransactionSheet = () => {
         <SheetContent className="overflow-y-auto">
           <SheetHeader>
             <SheetTitle>
-              Edit Transaction
+              {t("Edit transaction")}
             </SheetTitle>
             <SheetDescription>
-              Edit an existing transaction
+              {t("Edit an existing transaction")}
             </SheetDescription>
           </SheetHeader>
           {isLoading

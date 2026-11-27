@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { tt } from "@/lib/i18n/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { client } from "@/lib/hono";
@@ -21,11 +22,11 @@ export const useSetBudget = () => {
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Budget saved");
+      toast.success(tt("Budget saved"));
       queryClient.invalidateQueries({ queryKey: ["budgets"] });
     },
     onError: () => {
-      toast.error("Failed to save budget");
+      toast.error(tt("Failed to save budget"));
     },
   });
 };
@@ -46,11 +47,11 @@ export const useDeleteBudget = () => {
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Budget removed");
+      toast.success(tt("Budget removed"));
       queryClient.invalidateQueries({ queryKey: ["budgets"] });
     },
     onError: () => {
-      toast.error("Failed to remove budget");
+      toast.error(tt("Failed to remove budget"));
     },
   });
 };

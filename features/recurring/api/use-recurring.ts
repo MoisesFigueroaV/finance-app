@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { tt } from "@/lib/i18n/client";
 import { InferRequestType } from "hono";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -49,10 +50,10 @@ export const useCreateRecurring = () => {
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Recurring transaction created");
+      toast.success(tt("Recurring transaction created"));
       invalidate();
     },
-    onError: () => toast.error("Failed to create recurring transaction"),
+    onError: () => toast.error(tt("Failed to create recurring transaction")),
   });
 };
 
@@ -65,10 +66,10 @@ export const useEditRecurring = (id?: string) => {
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Recurring transaction updated");
+      toast.success(tt("Recurring transaction updated"));
       invalidate();
     },
-    onError: () => toast.error("Failed to update recurring transaction"),
+    onError: () => toast.error(tt("Failed to update recurring transaction")),
   });
 };
 
@@ -81,7 +82,7 @@ export const useToggleRecurring = () => {
       return await response.json();
     },
     onSuccess: invalidate,
-    onError: () => toast.error("Failed to update recurring transaction"),
+    onError: () => toast.error(tt("Failed to update recurring transaction")),
   });
 };
 
@@ -94,10 +95,10 @@ export const useDeleteRecurring = (id?: string) => {
       return await response.json();
     },
     onSuccess: () => {
-      toast.success("Recurring transaction deleted");
+      toast.success(tt("Recurring transaction deleted"));
       invalidate();
     },
-    onError: () => toast.error("Failed to delete recurring transaction"),
+    onError: () => toast.error(tt("Failed to delete recurring transaction")),
   });
 };
 
@@ -113,7 +114,7 @@ export const useProcessRecurring = () => {
     onSuccess: ({ created }) => {
       if (created === 0) return;
       toast.success(
-        `${created} recurring transaction${created === 1 ? "" : "s"} added`,
+        tt(created === 1 ? "1 recurring transaction added" : "{count} recurring transactions added", { count: created }),
       );
       for (const key of ["recurring", "transactions", "summary", "accounts", "budgets"]) {
         queryClient.invalidateQueries({ queryKey: [key] });

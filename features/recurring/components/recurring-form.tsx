@@ -32,6 +32,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { useI18n } from "@/providers/i18n-provider";
 
 const formSchema = z.object({
   nextDate: z.date(),
@@ -70,6 +71,8 @@ export const RecurringForm = ({
   onCreateAccount,
   onCreateCategory,
 }: Props) => {
+  const { t } = useI18n();
+  const frequencyItems = FREQUENCY_ITEMS.map((item) => ({ ...item, label: t(item.label) }));
   const form = useForm<RecurringFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: defaultValues ?? {
@@ -87,7 +90,7 @@ export const RecurringForm = ({
     const amount = parseFloat(values.amount);
 
     if (Number.isNaN(amount) || amount === 0) {
-      form.setError("amount", { message: "Enter a valid amount" });
+      form.setError("amount", { message: t("Enter a valid amount") });
       return;
     }
 
@@ -107,9 +110,9 @@ export const RecurringForm = ({
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Repeats</FormLabel>
+                <FormLabel>{t("Repeats")}</FormLabel>
                 <Select
-                  items={FREQUENCY_ITEMS}
+                  items={frequencyItems}
                   value={field.value}
                   onValueChange={(v) => v && field.onChange(v)}
                   disabled={disabled}
@@ -120,7 +123,7 @@ export const RecurringForm = ({
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {FREQUENCY_ITEMS.map((item) => (
+                    {frequencyItems.map((item) => (
                       <SelectItem key={item.value} value={item.value}>
                         {item.label}
                       </SelectItem>
@@ -136,7 +139,7 @@ export const RecurringForm = ({
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{id ? "Next date" : "Starts on"}</FormLabel>
+                <FormLabel>{id ? t("Next date") : t("Starts on")}</FormLabel>
                 <FormControl>
                   <DatePicker value={field.value} onChange={field.onChange} disabled={disabled} />
                 </FormControl>
@@ -151,10 +154,10 @@ export const RecurringForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Account</FormLabel>
+              <FormLabel>{t("Account")}</FormLabel>
               <FormControl>
                 <CreatableSelect
-                  placeholder="Select an account"
+                  placeholder={t("Select an account")}
                   options={accountOptions}
                   onCreate={onCreateAccount}
                   value={field.value}
@@ -172,10 +175,10 @@ export const RecurringForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Category</FormLabel>
+              <FormLabel>{t("Category")}</FormLabel>
               <FormControl>
                 <CreatableSelect
-                  placeholder="Select a category"
+                  placeholder={t("Select a category")}
                   options={categoryOptions}
                   onCreate={onCreateCategory}
                   value={field.value ?? undefined}
@@ -193,9 +196,9 @@ export const RecurringForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Payee</FormLabel>
+              <FormLabel>{t("Payee")}</FormLabel>
               <FormControl>
-                <Input {...field} disabled={disabled} placeholder="e.g. Netflix, Rent, Salary" />
+                <Input {...field} disabled={disabled} placeholder={t("e.g. Netflix, Rent, Salary")} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -207,7 +210,7 @@ export const RecurringForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Amount</FormLabel>
+              <FormLabel>{t("Amount")}</FormLabel>
               <FormControl>
                 <AmountInput {...field} disabled={disabled} placeholder="0.00" />
               </FormControl>
@@ -221,12 +224,12 @@ export const RecurringForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Notes</FormLabel>
+              <FormLabel>{t("Notes")}</FormLabel>
               <FormControl>
-                <Textarea {...field} value={field.value ?? ""} disabled={disabled} placeholder="Optional notes" />
+                <Textarea {...field} value={field.value ?? ""} disabled={disabled} placeholder={t("Optional notes")} />
               </FormControl>
               <FormDescription>
-                A transaction is created automatically on each due date when you open the app.
+                {t("A transaction is created automatically on each due date when you open the app.")}
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -234,13 +237,13 @@ export const RecurringForm = ({
         />
 
         <Button type="submit" className="w-full" disabled={disabled}>
-          {id ? "Save changes" : "Create recurring transaction"}
+          {id ? t("Save changes") : t("Create recurring transaction")}
         </Button>
 
         {!!id && (
           <Button type="button" disabled={disabled} onClick={onDelete} className="w-full" variant="outline">
             <Trash />
-            Delete recurring transaction
+            {t("Delete recurring transaction")}
           </Button>
         )}
       </form>

@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useI18n } from "@/providers/i18n-provider";
 
 type Props = {
   categoryId: string;
@@ -27,6 +28,7 @@ export const BudgetDialog = ({ categoryId, category, amount, onClose }: Props) =
   const [value, setValue] = useState(amount ? amount.toString() : "");
   const setBudget = useSetBudget();
   const deleteBudget = useDeleteBudget();
+  const { t } = useI18n();
 
   const parsed = parseFloat(value);
   const isValid = !Number.isNaN(parsed) && parsed > 0;
@@ -36,9 +38,9 @@ export const BudgetDialog = ({ categoryId, category, amount, onClose }: Props) =
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Budget for {category}</DialogTitle>
+          <DialogTitle>{t("Budget for {category}", { category })}</DialogTitle>
           <DialogDescription>
-            Monthly spending limit. You&apos;ll see a warning at 80%.
+            {t("Monthly spending limit. You'll see a warning at 80%.")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -49,7 +51,7 @@ export const BudgetDialog = ({ categoryId, category, amount, onClose }: Props) =
             setBudget.mutate({ categoryId, amount: parsed }, { onSuccess: onClose });
           }}
         >
-          <Label htmlFor="budget-amount">Monthly limit</Label>
+          <Label htmlFor="budget-amount">{t("Monthly limit")}</Label>
           <AmountInput
             value={value}
             onChange={(v) => setValue(v ?? "")}
@@ -66,11 +68,11 @@ export const BudgetDialog = ({ categoryId, category, amount, onClose }: Props) =
                 disabled={isPending}
                 onClick={() => deleteBudget.mutate(categoryId, { onSuccess: onClose })}
               >
-                Remove budget
+                {t("Remove budget")}
               </Button>
             )}
             <Button type="submit" disabled={!isValid || isPending}>
-              Save
+              {t("Save")}
             </Button>
           </DialogFooter>
         </form>

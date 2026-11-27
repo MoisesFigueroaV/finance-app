@@ -17,13 +17,15 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useI18n } from "@/providers/i18n-provider";
 
 export const EditAccountSheet = () => {
   const { isOpen, onClose, id } = useOpenAccount();
+  const { t } = useI18n();
 
   const [ConfirmDialog, confirm] = useConfirm(
-    "Are you sure?",
-    "You are about to delete this account."
+    t("Are you sure?"),
+    t("You are about to delete this account.")
   );
 
   const accountQuery = useGetAccount(id);
@@ -69,9 +71,9 @@ export const EditAccountSheet = () => {
       <Sheet open={isOpen} onOpenChange={onClose}>
         <SheetContent className="overflow-y-auto">
           <SheetHeader>
-            <SheetTitle>Edit Account</SheetTitle>
+            <SheetTitle>{t("Edit account")}</SheetTitle>
             <SheetDescription>
-              Edit an existing account to track your transactions.
+              {t("Edit an existing account to track your transactions.")}
             </SheetDescription>
           </SheetHeader>
 

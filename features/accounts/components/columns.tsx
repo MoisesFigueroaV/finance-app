@@ -6,7 +6,8 @@ import { InferResponseType } from "hono";
 import { client } from "@/lib/hono";
 import { cn, convertAmountFromMiliunits } from "@/lib/utils";
 import { type DataTableFeatures } from "@/components/data-table-features";
-import { Checkbox } from "@/components/ui/checkbox";
+import { LabeledCheckbox } from "@/components/labeled-checkbox";
+import { T } from "@/providers/i18n-provider";
 import { Badge } from "@/components/ui/badge";
 import { useFormat } from "@/features/settings/hooks/use-format";
 import { ACCOUNT_TYPE_META } from "@/features/accounts/constants";
@@ -29,20 +30,20 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType, unknown>[] = [
   {
     id: "select",
     header: ({ table }) => (
-      <Checkbox
+      <LabeledCheckbox
+        labelKey="Select all"
         checked={table.getIsAllPageRowsSelected()}
         indeterminate={
           table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()
         }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all accounts"
       />
     ),
     cell: ({ row }) => (
-      <Checkbox
+      <LabeledCheckbox
+        labelKey="Select row"
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select account"
       />
     ),
     enableSorting: false,
@@ -50,7 +51,7 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType, unknown>[] = [
   },
   {
     accessorKey: "name",
-    header: "Name",
+    header: () => <T k="Name" />,
     filterFn: "includesString",
     cell: ({ row }) => {
       const meta = ACCOUNT_TYPE_META[row.original.type];
@@ -68,14 +69,14 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType, unknown>[] = [
   },
   {
     accessorKey: "type",
-    header: "Type",
+    header: () => <T k="Type" />,
     cell: ({ row }) => (
-      <Badge variant="secondary">{ACCOUNT_TYPE_META[row.original.type].label}</Badge>
+      <Badge variant="secondary"><T k={ACCOUNT_TYPE_META[row.original.type].label} /></Badge>
     ),
   },
   {
     accessorKey: "balance",
-    header: () => <div className="text-right">Balance</div>,
+    header: () => <div className="text-right"><T k="Balance" /></div>,
     cell: ({ row }) => (
       <div className="text-right">
         <Balance value={row.original.balance} />

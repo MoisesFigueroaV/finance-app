@@ -11,6 +11,7 @@ import {
 import { useGetSummary } from "@/features/summary/api/use-get-summary";
 import { useGetAccounts } from "@/features/accounts/api/use-get-accounts";
 
+import { useI18n } from "@/providers/i18n-provider";
 import {
   Select,
   SelectContent,
@@ -21,6 +22,7 @@ import {
 
 export const AccountFilter = () => {
   const router = useRouter();
+  const { t } = useI18n();
   const pathname = usePathname();
 
   const params = useSearchParams();
@@ -52,7 +54,7 @@ export const AccountFilter = () => {
   };
 
   const items = [
-    { value: "all", label: "All accounts" },
+    { value: "all", label: t("All accounts") },
     ...(accounts ?? []).map((account) => ({ value: account.id, label: account.name })),
   ];
 
@@ -65,7 +67,7 @@ export const AccountFilter = () => {
     >
       <SelectTrigger className="h-9 w-full bg-card sm:w-auto sm:min-w-44">
         <Wallet className="text-muted-foreground" />
-        <SelectValue placeholder="Select account" />
+        <SelectValue placeholder={t("Select account")} />
       </SelectTrigger>
       <SelectContent>
         {items.map((item) => (

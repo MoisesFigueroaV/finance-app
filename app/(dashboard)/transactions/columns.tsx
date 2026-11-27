@@ -7,9 +7,10 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { client } from "@/lib/hono";
 import { cn } from "@/lib/utils";
 import { useFormat } from "@/features/settings/hooks/use-format";
+import { T } from "@/providers/i18n-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { LabeledCheckbox } from "@/components/labeled-checkbox";
 import type { DataTableFeatures } from "@/components/data-table-features";
 
 import { Actions } from "./actions";
@@ -43,23 +44,23 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
       const isSomeSelected = table.getIsSomePageRowsSelected();
 
       return (
-        <Checkbox
+        <LabeledCheckbox
+          labelKey="Select all"
           checked={isAllSelected}
           indeterminate={!isAllSelected && isSomeSelected}
           onCheckedChange={(checked) =>
             table.toggleAllPageRowsSelected(!!checked)
           }
-          aria-label="Select all"
         />
       );
     },
     cell: ({ row }) => (
-      <Checkbox
+      <LabeledCheckbox
+        labelKey="Select row"
         checked={row.getIsSelected()}
         onCheckedChange={(checked) =>
           row.toggleSelected(!!checked)
         }
-        aria-label="Select row"
       />
     ),
     enableSorting: false,
@@ -76,7 +77,7 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
           column.toggleSorting(column.getIsSorted() === "asc")
         }
       >
-        Date
+        <T k="Date" />
         <ArrowUpDown className="text-muted-foreground" />
       </Button>
     ),
@@ -93,7 +94,7 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
           column.toggleSorting(column.getIsSorted() === "asc")
         }
       >
-        Category
+        <T k="Category" />
         <ArrowUpDown className="text-muted-foreground" />
       </Button>
     ),
@@ -116,7 +117,7 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
           column.toggleSorting(column.getIsSorted() === "asc")
         }
       >
-        Payee
+        <T k="Payee" />
         <ArrowUpDown className="text-muted-foreground" />
       </Button>
     ),
@@ -132,7 +133,7 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
           column.toggleSorting(column.getIsSorted() === "asc")
         }
       >
-        Amount
+        <T k="Amount" />
         <ArrowUpDown className="text-muted-foreground" />
       </Button>
     ),
@@ -149,7 +150,7 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
           column.toggleSorting(column.getIsSorted() === "asc")
         }
       >
-        Account
+        <T k="Account" />
         <ArrowUpDown className="text-muted-foreground" />
       </Button>
     ),

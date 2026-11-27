@@ -5,6 +5,7 @@ import { useOpenCategories } from "@/features/categories/hooks/use-open-categori
 import { useOpenTransaction } from "@/features/transactions/hooks/use-open-transaction";
 
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/providers/i18n-provider";
 
 type Props = {
   id: string;
@@ -19,6 +20,7 @@ export const CategoryColumn = ({
 }: Props) => {
   const { onOpen: onOpenCategories } = useOpenCategories();
   const { onOpen: onOpenTransaction } = useOpenTransaction();
+  const { t } = useI18n();
 
   const onClick = () => {
     if (categoryId) {
@@ -37,7 +39,7 @@ export const CategoryColumn = ({
       )}
     >
       {!category && <TriangleAlert className="mr-2 size-4 shrink-0" />}
-      {category || "Uncategorized"}
+      {category || t("Uncategorized")}
     </div>
   );
 };

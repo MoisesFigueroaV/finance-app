@@ -15,12 +15,14 @@ import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
 import { TablePageLoading } from "@/components/table-page-loading";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useI18n } from "@/providers/i18n-provider";
 
 type Editing = { categoryId: string; category: string; amount: number | null };
 
 export const BudgetsView = () => {
   const { data, isLoading } = useGetBudgets();
   const { money, date } = useFormat();
+  const { t } = useI18n();
   const newCategory = useNewCategories();
   const [editing, setEditing] = useState<Editing | null>(null);
 
@@ -39,8 +41,8 @@ export const BudgetsView = () => {
       {editing && <BudgetDialog {...editing} onClose={() => setEditing(null)} />}
 
       <PageHeader
-        title="Budgets"
-        description={`Monthly limits per category · ${date(data.period.from, "LLLL yyyy")}`}
+        title={t("Budgets")}
+        description={t("Monthly limits per category · {month}", { month: date(data.period.from, "LLLL yyyy") })}
       />
 
       {items.length === 0 ? (
@@ -48,12 +50,12 @@ export const BudgetsView = () => {
           <CardContent>
             <EmptyState
               icon={Tags}
-              title="Create a category first"
-              description="Budgets are set per category."
+              title={t("Create a category first")}
+              description={t("Budgets are set per category.")}
               action={
                 <Button onClick={newCategory.onOpen}>
                   <Plus />
-                  New category
+                  {t("New category")}
                 </Button>
               }
             />
@@ -64,24 +66,24 @@ export const BudgetsView = () => {
           <div className="grid gap-4 md:grid-cols-3">
             <Card>
               <CardContent className="space-y-1">
-                <p className="text-sm text-muted-foreground">Budgeted this month</p>
+                <p className="text-sm text-muted-foreground">{t("Budgeted this month")}</p>
                 <p className="text-2xl font-semibold tabular-nums">{money(totalBudget)}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="space-y-3">
                 <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Spent in budgeted categories</p>
+                  <p className="text-sm text-muted-foreground">{t("Spent in budgeted categories")}</p>
                   <p className="text-2xl font-semibold tabular-nums">{money(totalSpent)}</p>
                 </div>
                 {totalBudget > 0 && (
-                  <Progress value={(totalSpent / totalBudget) * 100} label="Total budget used" />
+                  <Progress value={(totalSpent / totalBudget) * 100} label={t("Total budget used")} />
                 )}
               </CardContent>
             </Card>
             <Card>
               <CardContent className="space-y-1">
-                <p className="text-sm text-muted-foreground">Categories at or near limit</p>
+                <p className="text-sm text-muted-foreground">{t("Categories at or near limit")}</p>
                 <p className="text-2xl font-semibold tabular-nums">{atRisk}</p>
               </CardContent>
             </Card>
@@ -89,8 +91,8 @@ export const BudgetsView = () => {
 
           <Card>
             <CardHeader>
-              <CardTitle>Categories</CardTitle>
-              <CardDescription>Click a category to set or change its limit.</CardDescription>
+              <CardTitle>{t("Categories")}</CardTitle>
+              <CardDescription>{t("Click a category to set or change its limit.")}</CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="divide-y">

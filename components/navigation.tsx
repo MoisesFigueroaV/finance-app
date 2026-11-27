@@ -15,10 +15,12 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import type { MessageKey } from "@/lib/i18n";
+import { useI18n } from "@/providers/i18n-provider";
 
 type Route = {
   href: string;
-  label: string;
+  label: MessageKey;
   icon: LucideIcon;
 };
 
@@ -42,6 +44,7 @@ type Props = {
 
 export const Navigation = ({ onNavigate }: Props) => {
   const pathname = usePathname();
+  const { t } = useI18n();
 
   return (
     <nav className="flex flex-col gap-1">
@@ -62,7 +65,7 @@ export const Navigation = ({ onNavigate }: Props) => {
             )}
           >
             <Icon className="size-4 shrink-0" />
-            {label}
+            {t(label)}
           </Link>
         );
       })}

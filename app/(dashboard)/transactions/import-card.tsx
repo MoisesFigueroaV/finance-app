@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 
+import { useI18n } from "@/providers/i18n-provider";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,7 @@ export const ImportCard = ({
   onCancel,
   onSubmit,
 }: Props) => {
+  const { t } = useI18n();
   const [selectedColumns, setSelectedColumns] =
     useState<SelectedColumnsState>({});
 
@@ -124,14 +126,17 @@ export const ImportCard = ({
     }
 
     if (formattedData.length === 0) {
-      toast.error("No valid rows found. Check the selected columns.");
+      toast.error(t("No valid rows found. Check the selected columns."));
       return;
     }
 
     if (invalidRows.length > 0) {
       const preview = invalidRows.slice(0, 5).join(", ");
       toast.warning(
-        `Skipped ${invalidRows.length} invalid row${invalidRows.length === 1 ? "" : "s"} (row ${preview}${invalidRows.length > 5 ? "…" : ""}).`,
+        t(invalidRows.length === 1 ? "Skipped 1 invalid row (row {rows})." : "Skipped {count} invalid rows (rows {rows}).", {
+          count: invalidRows.length,
+          rows: `${preview}${invalidRows.length > 5 ? "…" : ""}`,
+        }),
       );
     }
 
@@ -141,18 +146,18 @@ export const ImportCard = ({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Import transactions"
-        description="Map the columns of your CSV to amount, date and payee. Duplicates are skipped and categories are filled in from your history."
+        title={t("Import transactions")}
+        description={t("Map the columns of your CSV to amount, date and payee. Duplicates are skipped and categories are filled in from your history.")}
       >
         <Button onClick={onCancel} variant="outline" className="h-9">
-          Cancel
+          {t("Cancel")}
         </Button>
         <Button
           disabled={progress < requiredOptions.length}
           onClick={handleContinue}
           className="h-9"
         >
-          Continue ({progress} / {requiredOptions.length})
+          {t("Continue ({done} / {total})", { done: progress, total: requiredOptions.length })}
         </Button>
       </PageHeader>
       <Card>

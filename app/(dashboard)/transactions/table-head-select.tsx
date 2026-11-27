@@ -1,4 +1,6 @@
 import { cn } from "@/lib/utils";
+import type { MessageKey } from "@/lib/i18n";
+import { useI18n } from "@/providers/i18n-provider";
 import {
   Select,
   SelectContent,
@@ -22,15 +24,25 @@ const options = [
   "date",
 ];
 
+const OPTION_LABELS: Record<string, MessageKey> = {
+  skip: "Skip",
+  amount: "Amount",
+  payee: "Payee",
+  date: "Date",
+};
+
 export const TableHeadSelect = ({
   columnIndex,
   selectedColumns,
   onChange,
 }: Props) => {
   const currentSelection = selectedColumns[`column_${columnIndex}`];
+  const { t } = useI18n();
+  const items = Object.entries(OPTION_LABELS).map(([value, label]) => ({ value, label: t(label) }));
 
   return (
     <Select
+      items={items}
       value={currentSelection || ""}
       onValueChange={(value) => onChange(columnIndex, value)}
     >
@@ -40,10 +52,10 @@ export const TableHeadSelect = ({
           currentSelection && "text-blue-500",
         )}
       >
-        <SelectValue placeholder="Skip" />
+        <SelectValue placeholder={t("Skip")} />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="skip">Skip</SelectItem>
+        <SelectItem value="skip">{t("Skip")}</SelectItem>
         {options.map((option, index) => {
           const disabled =
             Object.values(selectedColumns).includes(option)
@@ -56,7 +68,7 @@ export const TableHeadSelect = ({
               disabled={disabled}
               className="capitalize"
             >
-              {option}
+              {t(OPTION_LABELS[option])}
             </SelectItem>
           )
         })}
