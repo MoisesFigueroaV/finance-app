@@ -4,7 +4,7 @@ import { UpgradeCard } from "@/features/subscriptions/components/upgrade-card";
 
 export const Sidebar = () => {
   return (
-    <aside className="hidden lg:flex fixed inset-y-0 left-0 z-30 w-64 flex-col border-r border-sidebar-border bg-sidebar">
+    <aside className="print:hidden! hidden lg:flex fixed inset-y-0 left-0 z-30 w-64 flex-col border-r border-sidebar-border bg-sidebar">
       <div className="flex h-16 items-center px-6">
         <Logo />
       </div>

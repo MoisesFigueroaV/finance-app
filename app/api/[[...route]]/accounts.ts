@@ -1,8 +1,8 @@
 import { Hono } from "hono";
 import { db } from "@/db/drizzle";
-import { accounts, insertAccountSchema } from "@/db/schema";
+import { accounts, insertAccountSchema, transactions } from "@/db/schema";
 import { getAuth } from "@clerk/hono";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { zValidator } from "@hono/zod-validator";
 import { createId } from "@paralleldrive/cuid2";
 import { z } from "zod";
@@ -22,9 +22,15 @@ const app = new Hono()
         .select({
           id: accounts.id,
           name: accounts.name,
+          type: accounts.type,
+          initialBalance: accounts.initialBalance,
+          balance: sql<number>`${accounts.initialBalance} + COALESCE(SUM(${transactions.amount}), 0)`.mapWith(Number),
         })
         .from(accounts)
-        .where(eq(accounts.userId, auth.userId));
+        .leftJoin(transactions, eq(transactions.accountId, accounts.id))
+        .where(eq(accounts.userId, auth.userId))
+        .groupBy(accounts.id)
+        .orderBy(accounts.name);
 
       return c.json({ data });
     } catch (error) {
@@ -59,6 +65,8 @@ const app = new Hono()
           .select({
             id: accounts.id,
             name: accounts.name,
+            type: accounts.type,
+            initialBalance: accounts.initialBalance,
           })
           .from(accounts)
           .where(
@@ -87,6 +95,8 @@ const app = new Hono()
       "json",
       insertAccountSchema.pick({
         name: true,
+        type: true,
+        initialBalance: true,
       })
     ),
     async (c) => {
@@ -166,6 +176,8 @@ const app = new Hono()
       "json",
       insertAccountSchema.pick({
         name: true,
+        type: true,
+        initialBalance: true,
       })
     ),
     async (c) => {

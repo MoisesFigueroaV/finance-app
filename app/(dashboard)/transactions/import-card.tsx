@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { format, parse } from "date-fns";
+import { format } from "date-fns";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { convertAmountToMiliunits } from "@/lib/utils";
+import { parseImportAmount, parseImportDate } from "@/lib/import";
 
 import { ImportTable } from "./import-table";
 
-const dateFormat = "yyyy-MM-dd HH:mm:ss";
 const outputFormat = "yyyy-MM-dd";
 
 const requiredOptions = [
@@ -102,27 +102,37 @@ export const ImportCard = ({
       }, {})
     );
 
-    // CAMBIO: validamos cada fila y avisamos con un toast en vez de romper
+    // Validamos cada fila con formatos de fecha e importe flexibles
     const formattedData: ImportedRow[] = [];
+    const invalidRows: number[] = [];
 
     for (const [i, item] of arrayOfData.entries()) {
-      const amount = parseFloat(item.amount ?? "");
-      const parsedDate = parse(item.date ?? "", dateFormat, new Date());
+      const amount = parseImportAmount(item.amount ?? "");
+      const parsedDate = parseImportDate(item.date ?? "");
+      const payee = item.payee?.trim();
 
-      if (
-        !item.payee ||
-        Number.isNaN(amount) ||
-        Number.isNaN(parsedDate.getTime())
-      ) {
-        toast.error(`Invalid data in row ${i + 1}. Check the selected columns.`);
-        return;
+      if (!payee || Number.isNaN(amount) || !parsedDate) {
+        invalidRows.push(i + 2); // +2: cabecera y base 1, igual que en la hoja de cálculo
+        continue;
       }
 
       formattedData.push({
         amount: convertAmountToMiliunits(amount),
         date: format(parsedDate, outputFormat),
-        payee: item.payee,
+        payee,
       });
+    }
+
+    if (formattedData.length === 0) {
+      toast.error("No valid rows found. Check the selected columns.");
+      return;
+    }
+
+    if (invalidRows.length > 0) {
+      const preview = invalidRows.slice(0, 5).join(", ");
+      toast.warning(
+        `Skipped ${invalidRows.length} invalid row${invalidRows.length === 1 ? "" : "s"} (row ${preview}${invalidRows.length > 5 ? "…" : ""}).`,
+      );
     }
 
     onSubmit(formattedData);
@@ -132,7 +142,7 @@ export const ImportCard = ({
     <div className="space-y-6">
       <PageHeader
         title="Import transactions"
-        description="Map the columns of your CSV to amount, date and payee."
+        description="Map the columns of your CSV to amount, date and payee. Duplicates are skipped and categories are filled in from your history."
       >
         <Button onClick={onCancel} variant="outline" className="h-9">
           Cancel

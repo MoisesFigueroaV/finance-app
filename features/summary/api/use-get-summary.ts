@@ -31,6 +31,7 @@ export const useGetSummary = () => {
         incomeAmount: convertAmountFromMiliunits(data.incomeAmount),
         expensesAmount: convertAmountFromMiliunits(data.expensesAmount),
         remainingAmount: convertAmountFromMiliunits(data.remainingAmount),
+        netWorth: convertAmountFromMiliunits(data.netWorth),
         categories: data.categories.map((category) => ({
           ...category,
           value: convertAmountFromMiliunits(category.value),

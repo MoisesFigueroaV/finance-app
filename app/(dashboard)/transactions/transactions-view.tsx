@@ -21,6 +21,8 @@ import { columns } from "./columns";
 import { ImportCard } from "./import-card";
 import { UploadButton, type CSVResults } from "./upload-button";
 import { YearFilter } from "./year-filter";
+import { ExportMenu } from "./export-menu";
+import { PrintReport } from "./print-report";
 
 enum VARIANTS {
   LIST = "LIST",
@@ -108,11 +110,14 @@ export const TransactionsView = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <>
+    <PrintReport data={transactions} />
+    <div className="space-y-6 print:hidden">
       <PageHeader
         title="Transactions"
         description="Every income and expense across your accounts."
       >
+        <ExportMenu data={transactions} disabled={transactionsQuery.isLoading} />
         <UploadButton onUpload={onUpload} />
         <Button onClick={newTransaction.onOpen} className="h-9">
           <Plus />
@@ -144,6 +149,7 @@ export const TransactionsView = () => {
         </CardContent>
       </Card>
     </div>
+    </>
   );
 };
 

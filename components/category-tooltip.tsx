@@ -1,6 +1,6 @@
 import type { TooltipProps } from "recharts";
 
-import { formatCurrency } from "@/lib/utils";
+import { useFormat } from "@/features/settings/hooks/use-format";
 import { Separator } from "@/components/ui/separator";
 
 interface CategoryDatum {
@@ -16,6 +16,8 @@ type CategoryTooltipProps = TooltipProps<number, string> & {
 };
 
 export const CategoryTooltip = ({ active, payload }: CategoryTooltipProps) => {
+  const { money } = useFormat();
+
   if (!active || !payload || payload.length === 0) return null;
 
   const firstItem = payload[0];
@@ -35,7 +37,7 @@ export const CategoryTooltip = ({ active, payload }: CategoryTooltipProps) => {
             <p className="text-sm text-muted-foreground">Expenses</p>
           </div>
           <p className="text-sm text-right font-medium tabular-nums">
-            {formatCurrency(value * -1)}
+            {money(value * -1)}
           </p>
         </div>
       </div>

@@ -27,6 +27,7 @@ export const useCreateCategories = () => {
     onSuccess: () => {
       toast.success("Categories created")
       queryClient.invalidateQueries({ queryKey: ["categories"] });
+      queryClient.invalidateQueries({ queryKey: ["budgets"] });
     },
     onError: () => {
       toast.error("Failed to create categories")

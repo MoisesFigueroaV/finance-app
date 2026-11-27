@@ -1,7 +1,6 @@
-import { format } from "date-fns";
 import type { TooltipProps } from "recharts";
 
-import { formatCurrency } from "@/lib/utils";
+import { useFormat } from "@/features/settings/hooks/use-format";
 import { Separator } from "@/components/ui/separator";
 
 interface ChartDatum {
@@ -18,6 +17,8 @@ type CustomTooltipProps = TooltipProps<number, string> & {
 };
 
 export const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
+  const { money, date } = useFormat();
+
   if (!active || !payload || payload.length < 2) return null;
 
   const rawDate = payload[0]?.payload?.date;
@@ -29,7 +30,7 @@ export const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
   return (
     <div className="rounded-lg bg-popover text-popover-foreground shadow-md border overflow-hidden">
       <div className="text-sm p-2 px-3 bg-muted text-muted-foreground">
-        {format(new Date(rawDate), "MMM dd, yyyy")}
+        {date(rawDate, "PP")}
       </div>
       <Separator />
       <div className="p-2 px-3 space-y-1">
@@ -39,7 +40,7 @@ export const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
             <p className="text-sm text-muted-foreground">Income</p>
           </div>
           <p className="text-sm text-right font-medium tabular-nums">
-            {formatCurrency(income)}
+            {money(income)}
           </p>
         </div>
         <div className="flex items-center justify-between gap-x-4">
@@ -48,7 +49,7 @@ export const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
             <p className="text-sm text-muted-foreground">Expenses</p>
           </div>
           <p className="text-sm text-right font-medium tabular-nums">
-            {formatCurrency(expenses * -1)}
+            {money(expenses * -1)}
           </p>
         </div>
       </div>

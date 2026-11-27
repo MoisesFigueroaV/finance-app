@@ -28,6 +28,7 @@ export const useEditCategories = (id?: string) => {
       // Revalida la categoría individual, la lista y las transacciones relacionadas
       queryClient.invalidateQueries({ queryKey: ["category", { id }] });
       queryClient.invalidateQueries({ queryKey: ["categories"] });
+      queryClient.invalidateQueries({ queryKey: ["budgets"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
     },
     onError: () => {

@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { getAuth } from "@clerk/hono";
 import { subDays, parse, differenceInDays } from "date-fns";
-import { and, desc, eq, gte, lt, lte, sql, sum } from "drizzle-orm";
+import { and, desc, eq, gte, lt, lte, sql } from "drizzle-orm";
 
 import { db } from "@/db/drizzle";
 import { accounts, categories, transactions } from "@/db/schema";
@@ -49,9 +49,9 @@ const app = new Hono()
       ) {
         return await db
           .select({
-            income: sql`SUM(CASE WHEN ${transactions.amount} >= 0 THEN ${transactions.amount} ELSE 0 END)`.mapWith(Number),
-            expenses: sql`SUM(CASE WHEN ${transactions.amount} < 0 THEN ${transactions.amount} ELSE 0 END)`.mapWith(Number),
-            remaining: sum(transactions.amount).mapWith(Number),
+            income: sql`COALESCE(SUM(CASE WHEN ${transactions.amount} >= 0 THEN ${transactions.amount} ELSE 0 END), 0)`.mapWith(Number),
+            expenses: sql`COALESCE(SUM(CASE WHEN ${transactions.amount} < 0 THEN ${transactions.amount} ELSE 0 END), 0)`.mapWith(Number),
+            remaining: sql`COALESCE(SUM(${transactions.amount}), 0)`.mapWith(Number),
           })
           .from(transactions)
           .innerJoin(
@@ -175,8 +175,27 @@ const app = new Hono()
         endDate,
       );
 
+      // Patrimonio: saldos iniciales + todas las transacciones (no depende del filtro de fechas)
+      const [{ netWorth }] = await db
+        .select({
+          netWorth: sql<number>`COALESCE(SUM(${accounts.initialBalance}), 0) + COALESCE((
+            SELECT SUM(${transactions.amount}) FROM ${transactions}
+            INNER JOIN ${accounts} a2 ON ${transactions.accountId} = a2.id
+            WHERE a2.user_id = ${auth.userId}
+            ${accountId ? sql`AND ${transactions.accountId} = ${accountId}` : sql``}
+          ), 0)`.mapWith(Number),
+        })
+        .from(accounts)
+        .where(
+          and(
+            eq(accounts.userId, auth.userId),
+            accountId ? eq(accounts.id, accountId) : undefined,
+          ),
+        );
+
       return c.json({
         data: {
+          netWorth,
           remainingAmount: currentPeriod.remaining,
           remainingChange,
           incomeAmount: currentPeriod.income,

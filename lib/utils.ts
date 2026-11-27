@@ -14,12 +14,34 @@ export function convertAmountToMiliunits(amount: number) {
   return Math.round(amount * 1000);
 };
 
-export function formatCurrency(value: number) {
-  return Intl.NumberFormat("en-US", {
+export type FormatOptions = {
+  currency?: string;
+  locale?: string;
+};
+
+export const DEFAULT_CURRENCY = "USD";
+export const DEFAULT_LOCALE = "en-US";
+
+export function formatCurrency(
+  value: number,
+  { currency = DEFAULT_CURRENCY, locale = DEFAULT_LOCALE }: FormatOptions = {},
+) {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: "USD",
+    currency,
     minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(value);
+};
+
+export function getCurrencySymbol(
+  { currency = DEFAULT_CURRENCY, locale = DEFAULT_LOCALE }: FormatOptions = {},
+) {
+  const part = new Intl.NumberFormat(locale, { style: "currency", currency })
+    .formatToParts(0)
+    .find((p) => p.type === "currency");
+
+  return part?.value ?? "$";
 };
 
 export function calculatePercentageChange(
@@ -90,11 +112,11 @@ export function formatDateRange (period?: Period) {
 
 export function formatPercentage(
   value: number,
-  options: { addPrefix?: boolean } = {
+  options: { addPrefix?: boolean; locale?: string } = {
     addPrefix: false,
   },
 ) {
-  const result = new Intl.NumberFormat("en-US", {
+  const result = new Intl.NumberFormat(options.locale ?? DEFAULT_LOCALE, {
     style: "percent",
   }).format(value / 100);
 

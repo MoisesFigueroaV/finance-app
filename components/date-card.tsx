@@ -2,7 +2,8 @@ import type { LucideIcon } from "lucide-react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
-import { cn, formatCurrency, formatPercentage } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useFormat } from "@/features/settings/hooks/use-format";
 import { CountUp } from "@/components/count-up";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
@@ -31,6 +32,8 @@ interface DataCardProps extends VariantProps<typeof iconBoxVariant> {
   percentageChange?: number;
   /** Para gastos, una subida es negativa */
   invertTrend?: boolean;
+  /** Oculta la comparación con el periodo anterior */
+  hideTrend?: boolean;
 }
 
 export const DataCard = ({
@@ -41,7 +44,9 @@ export const DataCard = ({
   dateRange,
   percentageChange = 0,
   invertTrend = false,
+  hideTrend = false,
 }: DataCardProps) => {
+  const { money, percent } = useFormat();
   const isUp = percentageChange > 0;
   const isGood = invertTrend ? percentageChange < 0 : percentageChange > 0;
   const TrendIcon = isUp ? ArrowUpRight : ArrowDownRight;
@@ -67,23 +72,27 @@ export const DataCard = ({
             end={value}
             decimals={2}
             decimalPlaces={2}
-            formattingFn={formatCurrency}
+            formattingFn={money}
           />
         </p>
-        <div className="flex items-center gap-2 text-sm">
-          <span
-            className={cn(
-              "inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums",
-              percentageChange === 0 && "bg-muted text-muted-foreground",
-              percentageChange !== 0 && isGood && "bg-success/12 text-success",
-              percentageChange !== 0 && !isGood && "bg-destructive/12 text-destructive",
-            )}
-          >
-            {percentageChange !== 0 && <TrendIcon className="size-3.5" />}
-            {formatPercentage(percentageChange, { addPrefix: true })}
-          </span>
-          <span className="text-muted-foreground">vs. last period</span>
-        </div>
+        {hideTrend ? (
+          <p className="text-sm text-muted-foreground">Initial balances + all transactions</p>
+        ) : (
+          <div className="flex items-center gap-2 text-sm">
+            <span
+              className={cn(
+                "inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums",
+                percentageChange === 0 && "bg-muted text-muted-foreground",
+                percentageChange !== 0 && isGood && "bg-success/12 text-success",
+                percentageChange !== 0 && !isGood && "bg-destructive/12 text-destructive",
+              )}
+            >
+              {percentageChange !== 0 && <TrendIcon className="size-3.5" />}
+              {percent(percentageChange, true)}
+            </span>
+            <span className="text-muted-foreground">vs. last period</span>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

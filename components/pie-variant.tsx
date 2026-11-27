@@ -1,14 +1,13 @@
 import {
   Cell,
   Legend,
-  type LegendProps,
   Pie,
   PieChart,
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
 
-import { formatPercentage } from "@/lib/utils";
+import { useFormat } from "@/features/settings/hooks/use-format";
 import { CategoryTooltip } from "@/components/category-tooltip";
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
@@ -28,7 +27,9 @@ type PieLegendPayloadItem = {
   };
 };
 
-const renderPieLegend: LegendProps["content"] = ({ payload }) => {
+const PieLegend = ({ payload }: { payload?: ReadonlyArray<unknown> }) => {
+  const { percent: formatPercent } = useFormat();
+
   if (!payload || payload.length === 0) return null;
 
   return (
@@ -51,7 +52,7 @@ const renderPieLegend: LegendProps["content"] = ({ payload }) => {
                 {item.value}
               </span>
               <span className="text-sm">
-                {formatPercentage(percent)}
+                {formatPercent(percent)}
               </span>
             </div>
           </li>
@@ -70,7 +71,7 @@ export const PieVariant = ({ data }: Props) => {
           verticalAlign="bottom"
           align="right"
           iconType="circle"
-          content={renderPieLegend}
+          content={<PieLegend />}
         />
         <Tooltip content={<CategoryTooltip />} />
         <Pie

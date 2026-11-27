@@ -5,8 +5,11 @@ import { usePathname } from "next/navigation";
 import {
   ArrowLeftRight,
   LayoutDashboard,
+  PieChart,
+  Repeat,
   Settings,
   Tags,
+  Target,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
@@ -24,6 +27,9 @@ export const routes: Route[] = [
   { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
   { href: "/accounts", label: "Accounts", icon: Wallet },
   { href: "/categories", label: "Categories", icon: Tags },
+  { href: "/budgets", label: "Budgets", icon: PieChart },
+  { href: "/recurring", label: "Recurring", icon: Repeat },
+  { href: "/goals", label: "Goals", icon: Target },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 

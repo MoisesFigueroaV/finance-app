@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import {
   Tooltip,
   XAxis,
@@ -9,6 +8,7 @@ import {
 } from "recharts";
 
 import { CustomTooltip } from "@/components/custom-tooltip";
+import { useFormat } from "@/features/settings/hooks/use-format";
 
 type Props = {
   data: {
@@ -19,6 +19,8 @@ type Props = {
 };
 
 export const AreaVariant = ({ data }: Props) => {
+  const { date } = useFormat();
+
   return (
     <ResponsiveContainer width="100%" height={350}>
       <AreaChart data={data}>
@@ -37,7 +39,7 @@ export const AreaVariant = ({ data }: Props) => {
           axisLine={false}
           tickLine={false}
           dataKey="date"
-          tickFormatter={(value) => format(value, "dd MMM")}
+          tickFormatter={(value) => date(value, "d MMM")}
           style={{ fontSize: "12px" }}
           tick={{ fill: "var(--muted-foreground)" }}
           tickMargin={16}

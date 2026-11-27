@@ -32,6 +32,16 @@ const EditTransactionSheet = dynamic(
   { ssr: false }
 );
 
+const RecurringSheet = dynamic(
+  () => import("@/features/recurring/components/recurring-sheet").then((mod) => mod.RecurringSheet),
+  { ssr: false }
+);
+
+const GoalSheet = dynamic(
+  () => import("@/features/goals/components/goal-sheet").then((mod) => mod.GoalSheet),
+  { ssr: false }
+);
+
 const SubscriptionModal = dynamic(
   () => import("@/features/subscriptions/components/subscription-modal").then((mod) => mod.SubscriptionModal),
   { ssr: false }
@@ -48,6 +58,9 @@ export const SheetProvider = () => {
 
       <NewTransactionSheet />
       <EditTransactionSheet />
+
+      <RecurringSheet />
+      <GoalSheet />
 
       <SubscriptionModal />
     </>

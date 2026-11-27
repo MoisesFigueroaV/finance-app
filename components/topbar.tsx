@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Menu } from "lucide-react";
+import { Menu, Search } from "lucide-react";
 import { ClerkLoaded, ClerkLoading, UserButton } from "@clerk/nextjs";
 
 import { Logo } from "@/components/logo";
 import { Navigation } from "@/components/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useCommandMenu } from "@/features/command/use-command-menu";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -19,9 +20,10 @@ import {
 
 export const Topbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const commandMenu = useCommandMenu();
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-md supports-backdrop-filter:bg-background/60 lg:px-8">
+    <header className="print:hidden! sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-md supports-backdrop-filter:bg-background/60 lg:px-8">
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
         <SheetTrigger
           render={
@@ -44,7 +46,26 @@ export const Topbar = () => {
 
       <Logo className="lg:hidden" />
 
-      <div className="ml-auto flex items-center gap-2">
+      <button
+        type="button"
+        onClick={() => commandMenu.setOpen(true)}
+        className="ml-auto hidden h-9 w-full max-w-xs items-center gap-2 rounded-lg border bg-card px-3 text-sm text-muted-foreground transition-colors hover:bg-muted sm:flex lg:ml-0"
+      >
+        <Search className="size-4" />
+        Search…
+        <kbd className="ml-auto rounded border bg-muted px-1.5 py-0.5 text-[10px] font-medium">⌘K</kbd>
+      </button>
+
+      <div className="ml-auto flex items-center gap-2 sm:ml-0 lg:ml-auto">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="sm:hidden"
+          aria-label="Search"
+          onClick={() => commandMenu.setOpen(true)}
+        >
+          <Search />
+        </Button>
         <ThemeToggle />
         <ClerkLoaded>
           <UserButton />

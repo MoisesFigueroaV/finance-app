@@ -70,9 +70,6 @@ export const TransactionForm = ({
   });
 
   const handleSubmit = (values: FormValues) => {
-    // DEBUG: borrar cuando se resuelva el problema
-    console.log("Submitting:", values);
-
     const amount = parseFloat(values.amount);
 
     if (Number.isNaN(amount)) {
@@ -88,10 +85,6 @@ export const TransactionForm = ({
     });
   };
 
-  const handleInvalid = (errors: unknown) => {
-    console.log("Validation errors:", errors);
-  };
-
   const handleDelete = () => {
     onDelete?.();
   };
@@ -99,7 +92,7 @@ export const TransactionForm = ({
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit(handleSubmit, handleInvalid)}
+        onSubmit={form.handleSubmit(handleSubmit)}
         className="space-y-4 px-4 pb-4"
       >
         {/* Date */}
@@ -108,6 +101,7 @@ export const TransactionForm = ({
           control={form.control}
           render={({ field }) => (
             <FormItem>
+              <FormLabel>Date</FormLabel>
               <FormControl>
                 <DatePicker
                   value={field.value}

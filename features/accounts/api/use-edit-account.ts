@@ -28,6 +28,7 @@ export const useEditAccount = (id?: string) => {
       // Revalida las consultas de la cuenta individual y la lista general
       queryClient.invalidateQueries({ queryKey: ["account", { id }] });
       queryClient.invalidateQueries({ queryKey: ["accounts"] });
+      queryClient.invalidateQueries({ queryKey: ["summary"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
     },
     onError: () => {

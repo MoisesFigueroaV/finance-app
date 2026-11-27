@@ -6,7 +6,8 @@ import { useOpenAccount } from "@/features/accounts/hooks/use-open-account";
 import { useGetAccount } from "@/features/accounts/api/use-get-account";
 import { useEditAccount } from "@/features/accounts/api/use-edit-account";
 import { useDeleteAccount } from "@/features/accounts/api/use-delete-account";
-import { AccountForm } from "@/features/accounts/components/account-form";
+import { AccountForm, type AccountApiValues } from "@/features/accounts/components/account-form";
+import { convertAmountFromMiliunits } from "@/lib/utils";
 import { useConfirm } from "@/app/hooks/use-confirm";
 
 import {
@@ -16,10 +17,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-
-type FormValues = {
-  name: string;
-};
 
 export const EditAccountSheet = () => {
   const { isOpen, onClose, id } = useOpenAccount();
@@ -36,7 +33,7 @@ export const EditAccountSheet = () => {
   const isPending = editMutation.isPending || deleteMutation.isPending;
   const isLoading = accountQuery.isLoading;
 
-  const onSubmit = (values: FormValues) => {
+  const onSubmit = (values: AccountApiValues) => {
     editMutation.mutate(values, {
       onSuccess: () => {
         onClose();
@@ -57,8 +54,14 @@ export const EditAccountSheet = () => {
   };
 
   const defaultValues = accountQuery.data
-    ? { name: accountQuery.data.name }
-    : { name: "" };
+    ? {
+        name: accountQuery.data.name,
+        type: accountQuery.data.type,
+        initialBalance: accountQuery.data.initialBalance
+          ? convertAmountFromMiliunits(accountQuery.data.initialBalance).toString()
+          : "",
+      }
+    : undefined;
 
   return (
     <>

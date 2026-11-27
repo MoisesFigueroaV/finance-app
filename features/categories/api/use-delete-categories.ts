@@ -27,6 +27,7 @@ export const useDeleteCategories = (id?: string) => {
       toast.success("Category deleted");
       queryClient.invalidateQueries({ queryKey: ["category", { id }] });
       queryClient.invalidateQueries({ queryKey: ["categories"] });
+      queryClient.invalidateQueries({ queryKey: ["budgets"] });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
     },
     onError: () => {

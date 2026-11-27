@@ -2,11 +2,10 @@ import {
   RadialBar,
   RadialBarChart,
   Legend,
-  type LegendProps,
   ResponsiveContainer,
 } from "recharts";
 
-import { formatCurrency } from "@/lib/utils";
+import { useFormat } from "@/features/settings/hooks/use-format";
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
@@ -25,7 +24,9 @@ type RadialLegendPayloadItem = {
   };
 };
 
-const renderRadialLegend: LegendProps["content"] = ({ payload }) => {
+const RadialLegend = ({ payload }: { payload?: ReadonlyArray<unknown> }) => {
+  const { money } = useFormat();
+
   if (!payload || payload.length === 0) return null;
 
   return (
@@ -48,7 +49,7 @@ const renderRadialLegend: LegendProps["content"] = ({ payload }) => {
                 {item.value}
               </span>
               <span className="text-sm">
-                {formatCurrency(itemValue)}
+                {money(itemValue)}
               </span>
             </div>
           </li>
@@ -86,7 +87,7 @@ export const RadialVariant = ({ data }: Props) => {
           verticalAlign="bottom"
           align="right"
           iconType="circle"
-          content={renderRadialLegend}
+          content={<RadialLegend />}
         />
       </RadialBarChart>
     </ResponsiveContainer>

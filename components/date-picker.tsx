@@ -1,6 +1,7 @@
 "use client";
 
-import { format } from "date-fns";
+import { useFormat } from "@/features/settings/hooks/use-format";
+
 import { CalendarIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -25,6 +26,8 @@ export const DatePicker = ({
   onChange,
   disabled,
 }: Props) => {
+  const { date } = useFormat();
+
   return (
     <Popover>
       <PopoverTrigger
@@ -41,7 +44,7 @@ export const DatePicker = ({
             <CalendarIcon className="mr-2 size-4" />
 
             {value ? (
-              format(value, "PPP")
+              date(value, "PPP")
             ) : (
               <span>Pick a date</span>
             )}

@@ -1,12 +1,12 @@
 "use client";
 
-import { format } from "date-fns";
 import type { InferResponseType } from "hono";
 import { ArrowUpDown } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 
 import { client } from "@/lib/hono";
-import { formatCurrency } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { useFormat } from "@/features/settings/hooks/use-format";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -20,6 +20,20 @@ export type ResponseType = InferResponseType<
   typeof client.api.transactions.$get,
   200
 >["data"][0];
+
+const DateCell = ({ value }: { value: string }) => {
+  const { date } = useFormat();
+  return <span className="text-muted-foreground">{date(value, "PP")}</span>;
+};
+
+const AmountCell = ({ value }: { value: number }) => {
+  const { money } = useFormat();
+  return (
+    <Badge variant={value < 0 ? "destructive" : "success"} className={cn("tabular-nums")}>
+      {money(value)}
+    </Badge>
+  );
+};
 
 export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
   {
@@ -66,15 +80,7 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
         <ArrowUpDown className="text-muted-foreground" />
       </Button>
     ),
-    cell: ({ row }) => {
-      const date = new Date(row.getValue<string>("date"));
-
-      return (
-        <span>
-          {format(date, "dd MMM, yyyy")}
-        </span>
-      );
-    },
+    cell: ({ row }) => <DateCell value={row.getValue<string>("date")} />,
   },
   {
     accessorKey: "category",
@@ -130,18 +136,7 @@ export const columns: ColumnDef<DataTableFeatures, ResponseType>[] = [
         <ArrowUpDown className="text-muted-foreground" />
       </Button>
     ),
-    cell: ({ row }) => {
-      const amount = Number(row.getValue("amount"));
-
-      return (
-        <Badge
-          variant={amount < 0 ? "destructive" : "success"}
-          className="tabular-nums"
-        >
-          {formatCurrency(amount)}
-        </Badge>
-      );
-    },
+    cell: ({ row }) => <AmountCell value={Number(row.getValue("amount"))} />,
   },
   {
     accessorKey: "account",

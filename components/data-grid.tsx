@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { PiggyBank, TrendingDown, TrendingUp } from "lucide-react";
+import { Landmark, PiggyBank, TrendingDown, TrendingUp } from "lucide-react";
 
 import { useGetSummary } from "@/features/summary/api/use-get-summary";
 
@@ -19,7 +19,8 @@ export const DataGrid = () => {
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 lg:gap-6">
+        <DataCardLoading />
         <DataCardLoading />
         <DataCardLoading />
         <DataCardLoading />
@@ -28,7 +29,14 @@ export const DataGrid = () => {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-6">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 lg:gap-6">
+      <DataCard
+        title="Net worth"
+        value={data?.netWorth}
+        icon={Landmark}
+        dateRange="All accounts · today"
+        hideTrend
+      />
       <DataCard
         title="Remaining"
         value={data?.remainingAmount}

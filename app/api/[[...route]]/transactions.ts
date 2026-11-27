@@ -7,6 +7,8 @@ import { getAuth } from "@clerk/hono";
 import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 
 import { db } from "@/db/drizzle";
+import { ownsAccounts, ownsCategories } from "@/lib/api-auth";
+import { transactionFingerprint } from "@/lib/import";
 import {
   transactions,
   insertTransactionSchema,
@@ -122,6 +124,13 @@ const app = new Hono()
         return c.json({ error: "Unauthorized" }, 401);
       }
 
+      if (
+        !(await ownsAccounts(auth.userId, [values.accountId])) ||
+        !(await ownsCategories(auth.userId, [values.categoryId]))
+      ) {
+        return c.json({ error: "Forbidden" }, 403);
+      }
+
       const [data] = await db.insert(transactions).values({
         id: createId(),
         ...values,
@@ -147,17 +156,66 @@ const app = new Hono()
         return c.json({ error: "Unauthorized" }, 401);
       }
 
-      const data = await db
-        .insert(transactions)
-        .values(
-          values.map((value) => ({
-            id: createId(),
-            ...value,
-          }))
-        )
-        .returning();
+      if (
+        !(await ownsAccounts(auth.userId, values.map((v) => v.accountId))) ||
+        !(await ownsCategories(auth.userId, values.map((v) => v.categoryId)))
+      ) {
+        return c.json({ error: "Forbidden" }, 403);
+      }
 
-      return c.json({ data });
+      if (values.length === 0) {
+        return c.json({ data: [], skipped: 0, categorized: 0 });
+      }
+
+      // Historial del usuario: para detectar duplicados y recordar categoría por beneficiario
+      const history = await db
+        .select({
+          accountId: transactions.accountId,
+          date: transactions.date,
+          amount: transactions.amount,
+          payee: transactions.payee,
+          categoryId: transactions.categoryId,
+        })
+        .from(transactions)
+        .innerJoin(accounts, eq(transactions.accountId, accounts.id))
+        .where(eq(accounts.userId, auth.userId))
+        .orderBy(desc(transactions.date));
+
+      const seen = new Set(history.map(transactionFingerprint));
+      const categoryByPayee = new Map<string, string>();
+      for (const row of history) {
+        const key = row.payee.trim().toLowerCase();
+        if (row.categoryId && !categoryByPayee.has(key)) {
+          categoryByPayee.set(key, row.categoryId);
+        }
+      }
+
+      let skipped = 0;
+      let categorized = 0;
+      const rows: (typeof transactions.$inferInsert)[] = [];
+
+      for (const value of values) {
+        const fingerprint = transactionFingerprint(value);
+        if (seen.has(fingerprint)) {
+          skipped++;
+          continue;
+        }
+        seen.add(fingerprint);
+
+        let categoryId = value.categoryId ?? null;
+        if (!categoryId) {
+          categoryId = categoryByPayee.get(value.payee.trim().toLowerCase()) ?? null;
+          if (categoryId) categorized++;
+        }
+
+        rows.push({ id: createId(), ...value, categoryId });
+      }
+
+      const data = rows.length > 0
+        ? await db.insert(transactions).values(rows).returning()
+        : [];
+
+      return c.json({ data, skipped, categorized });
     },
   )
   .post(
@@ -223,6 +281,13 @@ const app = new Hono()
 
       if (!auth?.userId) {
         return c.json({ error: "Unauthorized" }, 401);
+      }
+
+      if (
+        !(await ownsAccounts(auth.userId, [values.accountId])) ||
+        !(await ownsCategories(auth.userId, [values.categoryId]))
+      ) {
+        return c.json({ error: "Forbidden" }, 403);
       }
 
       const transactionsToUpdate = db.$with("transactions_to_update").as(

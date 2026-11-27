@@ -7,6 +7,18 @@ import { Laptop, Moon, Sun, type LucideIcon } from "lucide-react";
 
 import { useGetSubscription } from "@/features/subscriptions/api/use-get-subscription";
 import { SubscriptionCheckout } from "@/features/subscriptions/components/subscription-checkout";
+import { useGetSettings } from "@/features/settings/api/use-get-settings";
+import { useUpdateSettings } from "@/features/settings/api/use-update-settings";
+import { useFormat } from "@/features/settings/hooks/use-format";
+
+import { CURRENCIES, LOCALES } from "@/lib/preferences";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +46,72 @@ const useIsClient = () =>
     () => false
   );
 
+const CURRENCY_ITEMS = CURRENCIES.map((c) => ({ value: c.code, label: `${c.code} · ${c.label}` }));
+const LOCALE_ITEMS = LOCALES.map((l) => ({ value: l.code, label: l.label }));
+
+const RegionalCard = () => {
+  const { data: settings, isLoading } = useGetSettings();
+  const update = useUpdateSettings();
+  const { money, date } = useFormat();
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Currency & region</CardTitle>
+        <CardDescription>
+          How amounts and dates are displayed across the app.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="divide-y">
+        <SettingRow title="Currency" description="Used for every amount you see and enter.">
+          <Select
+            items={CURRENCY_ITEMS}
+            value={settings?.currency ?? null}
+            onValueChange={(currency) => currency && update.mutate({ currency })}
+            disabled={isLoading || update.isPending}
+          >
+            <SelectTrigger className="w-full sm:w-64" aria-label="Currency">
+              <SelectValue placeholder="Currency" />
+            </SelectTrigger>
+            <SelectContent>
+              {CURRENCY_ITEMS.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </SettingRow>
+        <SettingRow title="Regional format" description="Number separators, date format and month names.">
+          <Select
+            items={LOCALE_ITEMS}
+            value={settings?.locale ?? null}
+            onValueChange={(locale) => locale && update.mutate({ locale })}
+            disabled={isLoading || update.isPending}
+          >
+            <SelectTrigger className="w-full sm:w-64" aria-label="Regional format">
+              <SelectValue placeholder="Region" />
+            </SelectTrigger>
+            <SelectContent>
+              {LOCALE_ITEMS.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </SettingRow>
+        <div className="pt-4 text-sm text-muted-foreground">
+          Preview:{" "}
+          <span className="font-medium text-foreground tabular-nums">{money(-1234.5)}</span>
+          {" · "}
+          <span className="font-medium text-foreground">{date(new Date(), "PPP")}</span>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 const SettingRow = ({
   title,
   description,
@@ -43,7 +121,7 @@ const SettingRow = ({
   description: string;
   children: React.ReactNode;
 }) => (
-  <div className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+  <div className="flex flex-col gap-3 py-4 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
     <div className="space-y-0.5">
       <p className="text-sm font-medium">{title}</p>
       <p className="text-sm text-muted-foreground">{description}</p>
@@ -103,6 +181,8 @@ export const SettingsView = () => {
           </div>
         </CardContent>
       </Card>
+
+      <RegionalCard />
 
       <Card>
         <CardHeader>
