@@ -10,13 +10,14 @@ Personal finance app built with Next.js 16, Hono, Drizzle (Neon Postgres) and Cl
 - **Categories** and **monthly budgets** per category, with a warning at 80% and when exceeded.
 - **Recurring transactions** (weekly / monthly / yearly), generated automatically when you open the app.
 - **Savings goals** with progress and the monthly amount needed to reach them on time.
-- **Settings**: currency, regional format, light/dark theme, plan.
+- **Settings**: currency, regional format, light/dark theme.
+- **Paid plan** (optional, off by default): set `NEXT_PUBLIC_BILLING_ENABLED=true` and the Lemon Squeezy keys to show the Pro plan and the chart paywall.
 - **Command palette**: `⌘K` / `Ctrl+K` or `/` to search pages, accounts, categories and transactions; `N` creates a transaction.
 
 ## Getting started
 
 ```bash
-cp .env.example .env.local   # fill in Clerk, Neon and Lemon Squeezy keys
+cp .env.example .env.local   # fill in Clerk and Neon keys
 bun install
 bun run db:push              # create / update tables
 bun dev

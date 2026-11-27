@@ -1,5 +1,6 @@
 import { Logo } from "@/components/logo";
 import { Navigation } from "@/components/navigation";
+import { BILLING_ENABLED } from "@/lib/billing";
 import { UpgradeCard } from "@/features/subscriptions/components/upgrade-card";
 
 export const Sidebar = () => {
@@ -14,9 +15,11 @@ export const Sidebar = () => {
         </p>
         <Navigation />
       </div>
-      <div className="p-3">
-        <UpgradeCard />
-      </div>
+      {BILLING_ENABLED && (
+        <div className="p-3">
+          <UpgradeCard />
+        </div>
+      )}
     </aside>
   );
 };

@@ -2,6 +2,8 @@
 
 import dynamic from "next/dynamic";
 
+import { BILLING_ENABLED } from "@/lib/billing";
+
 const NewAccountSheet = dynamic(
   () => import("@/features/accounts/components/new-account-sheet").then((mod) => mod.NewAccountSheet),
   { ssr: false }
@@ -62,7 +64,7 @@ export const SheetProvider = () => {
       <RecurringSheet />
       <GoalSheet />
 
-      <SubscriptionModal />
+      {BILLING_ENABLED && <SubscriptionModal />}
     </>
   );
 };

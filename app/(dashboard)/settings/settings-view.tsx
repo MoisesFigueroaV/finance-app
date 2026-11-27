@@ -11,6 +11,7 @@ import { useGetSettings } from "@/features/settings/api/use-get-settings";
 import { useUpdateSettings } from "@/features/settings/api/use-update-settings";
 import { useFormat } from "@/features/settings/hooks/use-format";
 
+import { BILLING_ENABLED } from "@/lib/billing";
 import { CURRENCIES, LOCALES } from "@/lib/preferences";
 import {
   Select,
@@ -135,10 +136,6 @@ export const SettingsView = () => {
   const { theme, setTheme } = useTheme();
   const { user, isLoaded } = useUser();
   const { openUserProfile } = useClerk();
-  const { data: subscription, isLoading: isLoadingSubscription } =
-    useGetSubscription();
-
-  const isActive = !!subscription && subscription.status !== "expired";
 
   return (
     <div className="grid gap-6">
@@ -220,33 +217,44 @@ export const SettingsView = () => {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Plan</CardTitle>
-          <CardDescription>Your subscription and billing.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <SettingRow
-            title="Current plan"
-            description={
-              isActive
-                ? "You have access to every feature."
-                : "Upgrade to unlock bank sync, CSV import and all chart types."
-            }
-          >
-            <div className="flex items-center gap-3">
-              {isLoadingSubscription ? (
-                <Skeleton className="h-5 w-14" />
-              ) : (
-                <Badge variant={isActive ? "default" : "secondary"}>
-                  {isActive ? "Pro" : "Free"}
-                </Badge>
-              )}
-              <SubscriptionCheckout />
-            </div>
-          </SettingRow>
-        </CardContent>
-      </Card>
+      {BILLING_ENABLED && <PlanCard />}
     </div>
+  );
+};
+
+const PlanCard = () => {
+  const { data: subscription, isLoading: isLoadingSubscription } =
+    useGetSubscription();
+
+  const isActive = !!subscription && subscription.status !== "expired";
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Plan</CardTitle>
+        <CardDescription>Your subscription and billing.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <SettingRow
+          title="Current plan"
+          description={
+            isActive
+              ? "You have access to every feature."
+              : "Upgrade to unlock bank sync, CSV import and all chart types."
+          }
+        >
+          <div className="flex items-center gap-3">
+            {isLoadingSubscription ? (
+              <Skeleton className="h-5 w-14" />
+            ) : (
+              <Badge variant={isActive ? "default" : "secondary"}>
+                {isActive ? "Pro" : "Free"}
+              </Badge>
+            )}
+            <SubscriptionCheckout />
+          </div>
+        </SettingRow>
+      </CardContent>
+    </Card>
   );
 };
