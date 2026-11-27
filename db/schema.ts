@@ -2,8 +2,10 @@ import { relations } from "drizzle-orm";
 import { pgTable, text } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 
+export * from "./accounts";
 export * from "./categories";
 export * from "./transactions";
+export * from "./subscriptions";
 
 import { transactions } from "./transactions";
 

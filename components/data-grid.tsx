@@ -7,7 +7,7 @@ import { FaArrowTrendUp, FaArrowTrendDown } from "react-icons/fa6";
 import { useGetSummary } from "@/features/summary/api/use-get-summary";
 
 import { formatDateRange } from "@/lib/utils";
-import { DataCard, DataCardLoading } from "@/components/data-card";
+import { DataCard, DataCardLoading } from "@/components/date-card";
 
 export const DataGrid = () => {
   const { data, isLoading } = useGetSummary();

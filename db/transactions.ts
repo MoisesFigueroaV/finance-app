@@ -2,7 +2,7 @@ import { relations } from "drizzle-orm";
 import { integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
-import { accounts } from "./schema";
+import { accounts } from "./accounts";
 import { categories } from "./categories";
 
 export const transactions = pgTable("transactions", {
