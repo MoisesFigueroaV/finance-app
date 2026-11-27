@@ -18,12 +18,10 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-/** URL pública para las imágenes al compartir (NEXT_PUBLIC_APP_URL o el dominio de Vercel) */
-const siteUrl =
-  process.env.NEXT_PUBLIC_APP_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000");
+/** URL pública para las imágenes al compartir: en Vercel su dominio de producción (automático) */
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000");
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
