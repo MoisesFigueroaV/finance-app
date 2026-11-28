@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Menu, Search } from "lucide-react";
+import { HelpCircle, Menu, Search } from "lucide-react";
 import { ClerkLoaded, ClerkLoading, UserButton } from "@clerk/nextjs";
 
 import { Logo } from "@/components/logo";
@@ -9,6 +9,7 @@ import { Navigation } from "@/components/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageToggle } from "@/components/language-toggle";
 import { useCommandMenu } from "@/features/command/use-command-menu";
+import { useOnboarding } from "@/features/onboarding/use-onboarding";
 import { useI18n } from "@/providers/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,6 +24,7 @@ import {
 export const Topbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const commandMenu = useCommandMenu();
+  const openGuide = useOnboarding((state) => state.openWelcome);
   const { t } = useI18n();
 
   return (
@@ -70,6 +72,15 @@ export const Topbar = () => {
           <Search />
         </Button>
         <LanguageToggle />
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("How the app works")}
+          title={t("How the app works")}
+          onClick={openGuide}
+        >
+          <HelpCircle />
+        </Button>
         <ThemeToggle />
         <ClerkLoaded>
           <UserButton />

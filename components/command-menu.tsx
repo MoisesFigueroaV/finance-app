@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeftRight,
   CornerDownLeft,
+  HelpCircle,
   Moon,
   Plus,
   Search,
@@ -28,9 +28,10 @@ import { useGoalSheet } from "@/features/goals/hooks/use-goal-sheet";
 import { useGetAccounts } from "@/features/accounts/api/use-get-accounts";
 import { useGetCategories } from "@/features/categories/api/use-get-categories";
 import { useFormat } from "@/features/settings/hooks/use-format";
+import { useGetAllTransactions } from "@/features/transactions/api/use-get-all-transactions";
+import { useOnboarding } from "@/features/onboarding/use-onboarding";
 import { useI18n } from "@/providers/i18n-provider";
 
-import { client } from "@/lib/hono";
 import { cn, convertAmountFromMiliunits } from "@/lib/utils";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
@@ -49,20 +50,6 @@ const isTypingTarget = (target: EventTarget | null) => {
   return !!el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
 };
 
-/** Todas las transacciones del usuario, solo cuando la paleta está abierta. */
-const useSearchableTransactions = (enabled: boolean) =>
-  useQuery({
-    enabled,
-    queryKey: ["transactions", { from: "", to: "", accountId: "", scope: "command" }],
-    staleTime: 60_000,
-    queryFn: async () => {
-      const response = await client.api.transactions.$get({ query: {} });
-      if (!response.ok) throw new Error("Failed to fetch transactions");
-      const { data } = await response.json();
-      return data;
-    },
-  });
-
 export const CommandMenu = () => {
   const router = useRouter();
   const { isOpen, setOpen, toggle } = useCommandMenu();
@@ -78,10 +65,11 @@ export const CommandMenu = () => {
   const openCategory = useOpenCategories();
   const recurringSheet = useRecurringSheet();
   const goalSheet = useGoalSheet();
+  const openGuide = useOnboarding((state) => state.openWelcome);
 
   const { data: accounts = [] } = useGetAccounts();
   const { data: categories = [] } = useGetCategories();
-  const { data: transactions = [] } = useSearchableTransactions(isOpen);
+  const { data: transactions = [] } = useGetAllTransactions(isOpen);
 
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -141,6 +129,14 @@ export const CommandMenu = () => {
         keywords: "theme dark light mode tema oscuro claro",
         icon: Moon,
         run: run(() => setTheme(resolvedTheme === "dark" ? "light" : "dark")),
+      },
+      {
+        id: "guide",
+        group: t("Preferences"),
+        label: t("Show the welcome guide"),
+        keywords: "help tour guide ayuda guía",
+        icon: HelpCircle,
+        run: run(openGuide),
       },
     ];
 

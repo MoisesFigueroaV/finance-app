@@ -4,6 +4,7 @@ import { Filters } from "@/components/filters";
 import { DataGrid } from "@/components/data-grid";
 import { DataCharts } from "@/components/data-charts";
 import { WelcomeMsg } from "@/components/welcome-msg";
+import { GettingStarted } from "@/features/onboarding/components/getting-started";
 import { BudgetOverview } from "@/features/budgets/components/budget-overview";
 import { UpcomingRecurring } from "@/features/recurring/components/upcoming-recurring";
 
@@ -16,6 +17,7 @@ export default function DashboardPage() {
           <Filters />
         </Suspense>
       </div>
+      <GettingStarted />
       <Suspense>
         <DataGrid />
         <DataCharts />
